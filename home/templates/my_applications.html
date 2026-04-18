@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>My Applications | MigrantJobs Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                primary: '#007f80',
+                accent:  '#FF8C00',
+                beige:   '#f5f5dc',
+            },
+            fontFamily: { sans: ['"DM Sans"', 'sans-serif'], serif: ['"DM Serif Display"', 'serif'] },
+        }
+    }
+}
+</script>
+<style>
+* { box-sizing: border-box; }
+body { background: #f4f4e8; font-family: "DM Sans", sans-serif; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-thumb { background: rgba(0,127,128,.25); border-radius: 10px; }
+
+/* Sidebar */
+.sidebar-link { @apply flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all duration-200 text-white/70 hover:text-white hover:bg-white/10; }
+.sidebar-link.active { @apply bg-white/15 text-white; }
+
+/* Status badges */
+.badge { @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold; }
+.badge-pending   { @apply bg-amber-100 text-amber-700; }
+.badge-approved  { @apply bg-emerald-100 text-emerald-700; }
+.badge-rejected  { @apply bg-red-100 text-red-700; }
+.badge-interview { @apply bg-blue-100 text-blue-700; }
+
+/* Animation */
+@keyframes slideDown {
+    from { opacity:0; transform:translateY(-10px); }
+    to { opacity:1; transform:translateY(0); }
+}
+.animate-slide-down {
+    animation: slideDown 0.3s ease-out;
+}
+
+/* Modal */
+.modal-backdrop {
+    animation: fadeIn 0.2s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+</style>
+</head>
+<body class="h-screen flex overflow-hidden">
+{% csrf_token %}
+
+<!-- Sidebar -->
+<aside class="w-[230px] shrink-0 bg-primary text-white flex flex-col h-full shadow-xl z-20">
+    <div class="px-5 py-6 flex items-center gap-3 border-b border-white/10">
+        <span class="material-icons-round text-accent text-3xl">handshake</span>
+        <span class="font-serif text-lg leading-tight">MigrantJobs<br><span class="font-sans font-semibold text-sm tracking-widest opacity-80">HUB</span></span>
+    </div>
+
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <a href="{% url 'dashboard' %}" class="sidebar-link">
+            <span class="material-icons-round text-xl">dashboard</span> Dashboard
+        </a>
+        <a href="{% url 'dashboard' %}#jobs-section" class="sidebar-link">
+            <span class="material-icons-round text-xl">travel_explore</span> Browse Jobs
+        </a>
+        <a href="{% url 'my_applications' %}" class="sidebar-link active">
+            <span class="material-icons-round text-xl">work_outline</span>
+            My Applications
+            <span class="ml-auto bg-accent text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{{ stats.total|default:"0" }}</span>
+        </a>
+        <a href="#" class="sidebar-link">
+            <span class="material-icons-round text-xl">bookmark_border</span> Saved Jobs
+        </a>
+        <a href="{% url 'profile' %}" class="sidebar-link">
+            <span class="material-icons-round text-xl">person_outline</span> My Profile
+        </a>
+    </nav>
+
+    <div class="px-3 py-4 border-t border-white/10 space-y-1">
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-white/60">
+            <span class="material-icons-round text-sm">person</span>
+            <span>{{ profile.name|default:"Worker" }}</span>
+        </div>
+        <a href="#" onclick="doLogout(event)" class="sidebar-link">
+            <span class="material-icons-round text-xl">logout</span> Logout
+        </a>
+    </div>
+</aside>
+
+<!-- Main Content -->
+<div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Top Nav -->
+    <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 gap-4 z-10 shrink-0">
+        <div class="flex items-center gap-3">
+            <h1 class="font-serif text-2xl text-gray-800">My Applications</h1>
+            <p class="text-sm text-gray-400 hidden sm:block">Track your job application status</p>
+        </div>
+        <div class="flex items-center gap-5 shrink-0">
+            <a href="{% url 'dashboard' %}" class="flex items-center gap-2 text-primary hover:underline text-sm font-medium">
+                <span class="material-icons-round text-sm">arrow_back</span> Back to Dashboard
+            </a>
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-primary/10 border-2 border-primary/20 flex items-center justify-center text-primary font-bold text-sm">
+                    {{ profile.name|first|upper|default:"W" }}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Scrollable body -->
+    <main class="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                <div class="text-2xl font-bold text-gray-800">{{ stats.total }}</div>
+                <div class="text-xs text-gray-500 mt-1">Total Applications</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                <div class="text-2xl font-bold text-amber-600">{{ stats.pending }}</div>
+                <div class="text-xs text-gray-500 mt-1">Pending</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                <div class="text-2xl font-bold text-emerald-600">{{ stats.approved }}</div>
+                <div class="text-xs text-gray-500 mt-1">Approved</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                <div class="text-2xl font-bold text-blue-600">{{ stats.interview }}</div>
+                <div class="text-xs text-gray-500 mt-1">Interview</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                <div class="text-2xl font-bold text-red-600">{{ stats.rejected }}</div>
+                <div class="text-xs text-gray-500 mt-1">Rejected</div>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="flex flex-wrap gap-2 items-center justify-between">
+            <div class="flex gap-2">
+                <a href="{% url 'my_applications' %}" 
+                   class="filter-pill {% if not current_filter %}active{% endif %} px-4 py-2 rounded-full text-sm font-medium transition-all"
+                   style="background: {% if not current_filter %}#007f80{% else %}white{% endif %}; color: {% if not current_filter %}white{% else %}#4b5563{% endif %}; border: 1px solid #e5e7eb;">
+                    All
+                </a>
+                <a href="?status=pending" 
+                   class="filter-pill {% if current_filter == 'pending' %}active{% endif %} px-4 py-2 rounded-full text-sm font-medium transition-all"
+                   style="background: {% if current_filter == 'pending' %}#f59e0b{% else %}white{% endif %}; color: {% if current_filter == 'pending' %}white{% else %}#4b5563{% endif %}; border: 1px solid #e5e7eb;">
+                    Pending
+                </a>
+                <a href="?status=approved" 
+                   class="filter-pill {% if current_filter == 'approved' %}active{% endif %} px-4 py-2 rounded-full text-sm font-medium transition-all"
+                   style="background: {% if current_filter == 'approved' %}#10b981{% else %}white{% endif %}; color: {% if current_filter == 'approved' %}white{% else %}#4b5563{% endif %}; border: 1px solid #e5e7eb;">
+                    Approved
+                </a>
+                <a href="?status=interview" 
+                   class="filter-pill {% if current_filter == 'interview' %}active{% endif %} px-4 py-2 rounded-full text-sm font-medium transition-all"
+                   style="background: {% if current_filter == 'interview' %}#3b82f6{% else %}white{% endif %}; color: {% if current_filter == 'interview' %}white{% else %}#4b5563{% endif %}; border: 1px solid #e5e7eb;">
+                    Interview
+                </a>
+                <a href="?status=rejected" 
+                   class="filter-pill {% if current_filter == 'rejected' %}active{% endif %} px-4 py-2 rounded-full text-sm font-medium transition-all"
+                   style="background: {% if current_filter == 'rejected' %}#ef4444{% else %}white{% endif %}; color: {% if current_filter == 'rejected' %}white{% else %}#4b5563{% endif %}; border: 1px solid #e5e7eb;">
+                    Rejected
+                </a>
+            </div>
+        </div>
+
+        <!-- Applications Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Job Details</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Company</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Applied On</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for application in applications %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="font-semibold text-gray-800 text-sm">{{ application.job.title }}</div>
+                                <div class="text-xs text-gray-400 mt-0.5">{{ application.job.location }}</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-700">{{ application.job.company }}</div>
+                                {% if application.job.category %}
+                                <div class="text-xs text-gray-400 mt-0.5">{{ application.job.category.name }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600">
+                                {{ application.applied_at|date:"M d, Y" }}
+                                <div class="text-xs text-gray-400">{{ application.applied_at|time:"g:i A" }}</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="badge badge-{{ application.status }}">
+                                    {% if application.status == 'pending' %}
+                                        ⏳ Pending
+                                    {% elif application.status == 'approved' %}
+                                        ✅ Approved
+                                    {% elif application.status == 'rejected' %}
+                                        ❌ Rejected
+                                    {% elif application.status == 'interview' %}
+                                        📅 Interview
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex gap-2">
+                                    <button onclick="viewApplication({{ application.id }})" 
+                                            class="text-primary hover:text-teal-700 text-sm font-medium flex items-center gap-1">
+                                        <span class="material-icons-round text-sm">visibility</span> View
+                                    </button>
+                                    {% if application.status == 'pending' %}
+                                    <button onclick="withdrawApplication({{ application.id }}, '{{ application.job.title|escapejs }}')" 
+                                            class="text-red-500 hover:text-red-700 text-sm font-medium flex items-center gap-1 ml-3">
+                                        <span class="material-icons-round text-sm">delete_outline</span> Withdraw
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-12 text-center text-gray-400">
+                                <span class="material-icons-round text-4xl mb-2">inbox</span>
+                                <p>No applications found.</p>
+                                <a href="{% url 'dashboard' %}#jobs-section" class="text-primary hover:underline mt-2 inline-block text-sm">
+                                    Browse Jobs →
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if applications.has_other_pages %}
+            <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
+                <div class="text-sm text-gray-500">
+                    Showing {{ applications.start_index }} to {{ applications.end_index }} of {{ applications.paginator.count }} applications
+                </div>
+                <div class="flex gap-2">
+                    {% if applications.has_previous %}
+                    <a href="?page={{ applications.previous_page_number }}{% if current_filter %}&status={{ current_filter }}{% endif %}" 
+                       class="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 transition-colors">
+                        Previous
+                    </a>
+                    {% endif %}
+                    
+                    <span class="px-3 py-1 bg-primary text-white rounded-lg text-sm">
+                        {{ applications.number }}
+                    </span>
+                    
+                    {% if applications.has_next %}
+                    <a href="?page={{ applications.next_page_number }}{% if current_filter %}&status={{ current_filter }}{% endif %}" 
+                       class="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 transition-colors">
+                        Next
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+    </main>
+</div>
+
+<!-- Application Detail Modal -->
+<div id="detail-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div class="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between">
+            <h3 class="font-serif text-xl text-gray-800">Application Details</h3>
+            <button onclick="closeDetailModal()" class="text-gray-400 hover:text-gray-600">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+        <div class="p-6 space-y-4" id="modal-content">
+            <!-- Content loaded dynamically -->
+            <div class="text-center py-8">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                <p class="text-sm text-gray-500 mt-2">Loading...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Withdraw Confirmation Modal -->
+<div id="withdraw-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="font-serif text-xl text-gray-800">Withdraw Application</h3>
+            <button onclick="closeWithdrawModal()" class="text-gray-400 hover:text-gray-600">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+        <p id="withdraw-message" class="text-gray-600 text-sm">Are you sure you want to withdraw your application for this job?</p>
+        <div class="flex gap-3">
+            <button onclick="confirmWithdraw()" id="confirm-withdraw-btn" class="flex-1 py-3 bg-red-500 text-white font-bold rounded-xl hover:bg-red-600 transition-colors text-sm">
+                Yes, Withdraw
+            </button>
+            <button onclick="closeWithdrawModal()" class="flex-1 py-3 border border-gray-200 text-gray-600 font-semibold rounded-xl hover:bg-gray-50 text-sm">
+                Cancel
+            </button>
+        </div>
+        <p id="withdraw-error" class="hidden text-red-500 text-xs"></p>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="hidden fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-white text-sm font-semibold max-w-xs"></div>
+
+<script>
+// Get CSRF token
+const CSRF = document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+
+let currentApplicationId = null;
+
+// View application details
+async function viewApplication(applicationId) {
+    const modal = document.getElementById('detail-modal');
+    const modalContent = document.getElementById('modal-content');
+    
+    modal.classList.remove('hidden');
+    modalContent.innerHTML = `
+        <div class="text-center py-8">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+            <p class="text-sm text-gray-500 mt-2">Loading application details...</p>
+        </div>
+    `;
+    
+    try {
+        const response = await fetch(`/api/application-detail/${applicationId}/`, {
+            headers: { 'X-CSRFToken': CSRF }
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            const app = data.application;
+            const statusColors = {
+                'pending': 'bg-amber-100 text-amber-700',
+                'approved': 'bg-emerald-100 text-emerald-700',
+                'rejected': 'bg-red-100 text-red-700',
+                'interview': 'bg-blue-100 text-blue-700'
+            };
+            const statusIcons = {
+                'pending': '⏳',
+                'approved': '✅',
+                'rejected': '❌',
+                'interview': '📅'
+            };
+            
+            modalContent.innerHTML = `
+                <div class="space-y-4">
+                    <div class="border-b border-gray-100 pb-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-lg text-gray-800">${escapeHtml(app.job_title)}</h4>
+                                <p class="text-primary font-medium text-sm mt-1">${escapeHtml(app.company)}</p>
+                            </div>
+                            <span class="badge ${statusColors[app.status]} px-3 py-1">
+                                ${statusIcons[app.status]} ${app.status.charAt(0).toUpperCase() + app.status.slice(1)}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                            <p class="text-gray-500 text-xs uppercase font-semibold">Location</p>
+                            <p class="text-gray-700 mt-1">${escapeHtml(app.job_location)}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-xs uppercase font-semibold">Salary Range</p>
+                            <p class="text-gray-700 mt-1">${escapeHtml(app.salary_range)}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-xs uppercase font-semibold">Applied On</p>
+                            <p class="text-gray-700 mt-1">${escapeHtml(app.applied_at)}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-xs uppercase font-semibold">Job ID</p>
+                            <p class="text-gray-700 mt-1">#${app.job_id}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t border-gray-100 pt-4">
+                        <p class="text-gray-500 text-xs uppercase font-semibold mb-2">Your Cover Letter</p>
+                        <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-700">
+                            ${escapeHtml(app.cover_letter).replace(/\n/g, '<br>')}
+                        </div>
+                    </div>
+                    
+                    <div class="border-t border-gray-100 pt-4">
+                        <p class="text-gray-500 text-xs uppercase font-semibold mb-2">Job Description</p>
+                        <div class="text-sm text-gray-700 whitespace-pre-wrap">
+                            ${escapeHtml(app.job_description)}
+                        </div>
+                    </div>
+                    
+                    ${app.job_requirements ? `
+                    <div class="border-t border-gray-100 pt-4">
+                        <p class="text-gray-500 text-xs uppercase font-semibold mb-2">Requirements</p>
+                        <div class="text-sm text-gray-700 whitespace-pre-wrap">
+                            ${escapeHtml(app.job_requirements)}
+                        </div>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="flex gap-3 pt-4 border-t border-gray-100">
+                        <a href="/job/${app.job_id}/" class="flex-1 text-center py-2 bg-primary text-white rounded-lg hover:bg-teal-700 transition-colors text-sm font-semibold">
+                            View Job Posting
+                        </a>
+                        <button onclick="closeDetailModal()" class="px-4 py-2 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 text-sm">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            `;
+        } else {
+            modalContent.innerHTML = `
+                <div class="text-center py-8">
+                    <span class="material-icons-round text-4xl text-red-400 mb-2">error_outline</span>
+                    <p class="text-gray-600">${escapeHtml(data.error)}</p>
+                    <button onclick="closeDetailModal()" class="mt-4 px-4 py-2 bg-primary text-white rounded-lg text-sm">Close</button>
+                </div>
+            `;
+        }
+    } catch (error) {
+        modalContent.innerHTML = `
+            <div class="text-center py-8">
+                <span class="material-icons-round text-4xl text-red-400 mb-2">wifi_off</span>
+                <p class="text-gray-600">Network error. Please try again.</p>
+                <button onclick="closeDetailModal()" class="mt-4 px-4 py-2 bg-primary text-white rounded-lg text-sm">Close</button>
+            </div>
+        `;
+    }
+}
+
+// Withdraw application
+let withdrawJobId = null;
+let withdrawJobTitle = '';
+
+function withdrawApplication(applicationId, jobTitle) {
+    currentApplicationId = applicationId;
+    withdrawJobTitle = jobTitle;
+    const modal = document.getElementById('withdraw-modal');
+    const message = document.getElementById('withdraw-message');
+    message.innerHTML = `Are you sure you want to withdraw your application for <strong>${escapeHtml(jobTitle)}</strong>? This action cannot be undone.`;
+    modal.classList.remove('hidden');
+}
+
+async function confirmWithdraw() {
+    if (!currentApplicationId) return;
+    
+    const btn = document.getElementById('confirm-withdraw-btn');
+    const errorEl = document.getElementById('withdraw-error');
+    
+    btn.disabled = true;
+    btn.textContent = 'Withdrawing...';
+    errorEl.classList.add('hidden');
+    
+    try {
+        const response = await fetch(`/api/withdraw-application/${currentApplicationId}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': CSRF }
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            closeWithdrawModal();
+            showToast(data.message, 'success');
+            setTimeout(() => window.location.reload(), 1500);
+        } else {
+            errorEl.textContent = data.error;
+            errorEl.classList.remove('hidden');
+            btn.disabled = false;
+            btn.textContent = 'Yes, Withdraw';
+        }
+    } catch (error) {
+        errorEl.textContent = 'Network error. Please try again.';
+        errorEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Yes, Withdraw';
+    }
+}
+
+function closeDetailModal() {
+    document.getElementById('detail-modal').classList.add('hidden');
+}
+
+function closeWithdrawModal() {
+    document.getElementById('withdraw-modal').classList.add('hidden');
+    currentApplicationId = null;
+    withdrawJobTitle = '';
+}
+
+// Show toast notification
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    toast.innerHTML = `
+        <span class="material-icons-round">${type === 'success' ? 'check_circle' : 'error'}</span>
+        <span>${escapeHtml(message)}</span>
+    `;
+    toast.className = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-white text-sm font-semibold max-w-xs ${type === 'success' ? 'bg-emerald-600' : 'bg-red-500'}`;
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 3500);
+}
+
+// Helper function to escape HTML
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Logout function
+async function doLogout(e) {
+    e.preventDefault();
+    await fetch('/api/logout/', { method: 'POST', headers: { 'X-CSRFToken': CSRF } });
+    window.location.href = '/';
+}
+
+// Close modal on backdrop click
+document.getElementById('detail-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeDetailModal();
+});
+document.getElementById('withdraw-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeWithdrawModal();
+});
+</script>
+</body>
+</html>

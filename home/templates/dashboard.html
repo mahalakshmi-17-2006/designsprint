@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MigrantJobs Hub – Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                primary: '#007f80',
+                accent:  '#FF8C00',
+                beige:   '#f5f5dc',
+            },
+            fontFamily: { sans: ['"DM Sans"', 'sans-serif'], serif: ['"DM Serif Display"', 'serif'] },
+        }
+    }
+}
+</script>
+<style>
+* { box-sizing: border-box; }
+body { background: #f4f4e8; font-family: "DM Sans", sans-serif; }
+
+/* ── Scrollbar ─────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-thumb { background: rgba(0,127,128,.25); border-radius: 10px; }
+
+/* ── Sidebar ────────────────────────────────────────────────────────── */
+.sidebar-link { @apply flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all duration-200 text-white/70 hover:text-white hover:bg-white/10; }
+.sidebar-link.active { @apply bg-white/15 text-white; }
+
+/* ── Cards ──────────────────────────────────────────────────────────── */
+.stat-card { @apply bg-white rounded-2xl p-5 shadow-sm border border-gray-100 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md; }
+.job-card  { @apply bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-lg; }
+
+/* ── Status badges ──────────────────────────────────────────────────── */
+.badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold; }
+.badge-pending   { @apply bg-amber-100 text-amber-700; }
+.badge-approved  { @apply bg-emerald-100 text-emerald-700; }
+.badge-rejected  { @apply bg-red-100 text-red-700; }
+.badge-interview { @apply bg-blue-100 text-blue-700; }
+
+/* ── Location banner ────────────────────────────────────────────────── */
+#location-banner { animation: slideDown .4s ease; }
+@keyframes slideDown { from { opacity:0; transform:translateY(-8px) } to { opacity:1; transform:translateY(0) } }
+
+/* ── Filter pill ────────────────────────────────────────────────────── */
+.filter-pill {
+    @apply px-4 py-1.5 rounded-full border border-gray-200 bg-white text-sm font-medium text-gray-600
+           hover:border-primary hover:text-primary transition-all cursor-pointer;
+}
+.filter-pill.active { @apply border-primary bg-primary text-white; }
+
+/* ── Skeleton loader ────────────────────────────────────────────────── */
+.skeleton { background: linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%); background-size:200% 100%; animation: shimmer 1.4s infinite; border-radius:12px; }
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* ── Search focus ring ──────────────────────────────────────────────── */
+#search-input:focus { box-shadow: 0 0 0 3px rgba(0,127,128,.15); }
+</style>
+</head>
+<body class="h-screen flex overflow-hidden">
+{% csrf_token %}
+
+<!-- ═══════════════════════ SIDEBAR ═══════════════════════════════════ -->
+<aside class="w-[230px] shrink-0 bg-primary text-white flex flex-col h-full shadow-xl z-20">
+    <div class="px-5 py-6 flex items-center gap-3 border-b border-white/10">
+        <span class="material-icons-round text-accent text-3xl">handshake</span>
+        <span class="font-serif text-lg leading-tight">MigrantJobs<br><span class="font-sans font-semibold text-sm tracking-widest opacity-80">HUB</span></span>
+    </div>
+
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <a href="{% url 'dashboard' %}" class="sidebar-link active">
+            <span class="material-icons-round text-xl">dashboard</span> Dashboard
+        </a>
+        <a href="#jobs-section" onclick="scrollToJobs(event)" class="sidebar-link">
+            <span class="material-icons-round text-xl">travel_explore</span> Browse Jobs
+        </a>
+        <a href="{% url 'my_applications' %}" class="sidebar-link">
+
+            <span class="material-icons-round text-xl">work_outline</span>
+            Applied Jobs
+            <span id="applied-badge" class="ml-auto bg-accent text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{{ stats.applied_jobs|default:"0" }}</span>
+        </a>
+        <a href="#" class="sidebar-link">
+            <span class="material-icons-round text-xl">bookmark_border</span> Saved Jobs
+        </a>
+        <a href="{% url 'profile' %}" class="sidebar-link">
+            <span class="material-icons-round text-xl">person_outline</span> My Profile
+        </a>
+        <a href="#" class="sidebar-link">
+            <span class="material-icons-round text-xl">mail_outline</span> Messages
+            <span class="ml-auto bg-accent text-white text-[10px] font-bold px-2 py-0.5 rounded-full">2</span>
+        </a>
+    </nav>
+
+    <div class="px-3 py-4 border-t border-white/10 space-y-1">
+        <!-- Location status indicator -->
+        <div id="location-status" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-white/60">
+            <span class="material-icons-round text-sm" id="loc-icon">location_off</span>
+            <span id="loc-text">Location off</span>
+        </div>
+        <a href="#" onclick="doLogout(event)" class="sidebar-link">
+            <span class="material-icons-round text-xl">logout</span> Logout
+        </a>
+    </div>
+</aside>
+
+<!-- ═══════════════════════ MAIN CONTENT ══════════════════════════════ -->
+<div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- ── Top Nav ──────────────────────────────────────────────────── -->
+    <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 gap-4 z-10 shrink-0">
+        <!-- Search bar -->
+        <div class="flex-1 max-w-xl relative">
+            <span class="material-icons-round absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xl">search</span>
+            <input id="search-input"
+                   class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-full text-sm focus:outline-none focus:border-primary transition-all bg-gray-50 focus:bg-white"
+                   placeholder="Search jobs, company, location…"
+                   type="text"
+                   oninput="debounceSearch()">
+        </div>
+
+        <!-- Right side -->
+        <div class="flex items-center gap-5 shrink-0">
+            <button class="relative p-1 text-gray-500 hover:text-primary transition-colors">
+                <span class="material-icons-round">notifications_none</span>
+                <span class="absolute top-0 right-0 h-4 w-4 bg-red-500 text-white text-[9px] flex items-center justify-center rounded-full border-2 border-white">3</span>
+            </button>
+            <div class="flex items-center gap-3">
+                <div class="text-right hidden sm:block">
+                    <p class="text-sm font-semibold text-gray-800">{{ profile.name|default:"Worker" }}</p>
+                    <p class="text-xs text-gray-400">{{ profile.phone_number|default:"Job Seeker" }}</p>
+                </div>
+                <div class="w-9 h-9 rounded-full bg-primary/10 border-2 border-primary/20 flex items-center justify-center text-primary font-bold text-sm">
+                    {{ profile.name|first|upper|default:"W" }}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ── Scrollable body ───────────────────────────────────────────── -->
+    <main class="flex-1 overflow-y-auto px-6 py-6 space-y-8">
+
+        <!-- ── Location permission banner ───────────────────────────── -->
+        <div id="location-banner"
+             class="flex items-center justify-between bg-primary/5 border border-primary/20 rounded-2xl px-5 py-3.5 gap-4"
+             {% if worker_lat %}style="display:none!important"{% endif %}>
+            <div class="flex items-center gap-3">
+                <span class="material-icons-round text-primary text-2xl">my_location</span>
+                <div>
+                    <p class="font-semibold text-gray-800 text-sm">Enable location for nearby jobs</p>
+                    <p class="text-xs text-gray-500">We'll show jobs closest to you first – your location is never shared publicly.</p>
+                </div>
+            </div>
+            <div class="flex gap-2 shrink-0">
+                <button onclick="requestLocation()"
+                        class="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-teal-700 transition-colors">
+                    Allow Location
+                </button>
+                <button onclick="dismissBanner()"
+                        class="px-3 py-2 text-gray-400 hover:text-gray-600 text-sm">
+                    Dismiss
+                </button>
+            </div>
+        </div>
+
+        <!-- ── Stats ─────────────────────────────────────────────────── -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="stat-card">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-9 h-9 bg-primary/10 rounded-lg flex items-center justify-center">
+                        <span class="material-icons-round text-primary text-lg">work</span>
+                    </div>
+                    <span class="text-xs font-bold text-emerald-500 flex items-center gap-0.5">
+                        <span class="material-icons-round text-sm">trending_up</span> 12%
+                    </span>
+                </div>
+                <p class="text-gray-400 text-xs font-medium">Available Jobs</p>
+                <p class="text-2xl font-bold text-gray-800" id="stat-total">{{ stats.total_jobs|default:"0" }}</p>
+            </div>
+            <div class="stat-card">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-9 h-9 bg-accent/10 rounded-lg flex items-center justify-center">
+                        <span class="material-icons-round text-accent text-lg">assignment_turned_in</span>
+                    </div>
+                    <span class="text-xs text-gray-400 italic font-medium">Applied</span>
+                </div>
+                <p class="text-gray-400 text-xs font-medium">Applications</p>
+                <p class="text-2xl font-bold text-gray-800" id="stat-applied">{{ stats.applied_jobs|default:"0" }}</p>
+            </div>
+            <div class="stat-card">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-9 h-9 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <span class="material-icons-round text-blue-600 text-lg">event_available</span>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-xs font-medium">Interviews</p>
+                <p class="text-2xl font-bold text-gray-800" id="stat-interviews">{{ stats.interviews|default:"0" }}</p>
+            </div>
+            <div class="stat-card">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-9 h-9 bg-emerald-100 rounded-lg flex items-center justify-center">
+                        <span class="material-icons-round text-emerald-600 text-lg">emoji_events</span>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-xs font-medium">Approved</p>
+                <p class="text-2xl font-bold text-gray-800" id="stat-approved">{{ stats.approved_jobs|default:"0" }}</p>
+            </div>
+        </section>
+
+        <!-- ── Recent Applications + Quick Actions ───────────────────── -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Applications table -->
+            <section class="lg:col-span-2">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-serif text-xl text-gray-800">Recent Applications</h2>
+                    <button onclick="scrollToJobs(event)" class="text-primary text-sm font-semibold hover:underline">Browse More</button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 border-b border-gray-100">
+                            <tr>
+                                <th class="px-5 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Job</th>
+                                <th class="px-5 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Status</th>
+                                <th class="px-5 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Date</th>
+                                <th class="px-5 py-3.5"></th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50" id="applications-table">
+                            {% for application in applied_jobs %}
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-5 py-4">
+                                    <p class="font-semibold text-gray-800 text-sm">{{ application.job.title }}</p>
+                                    <p class="text-xs text-gray-400">{{ application.job.company }}</p>
+                                </td>
+                                <td class="px-5 py-4">
+                                    <span class="badge badge-{{ application.status }}">
+                                        {{ application.status|capfirst }}
+                                    </span>
+                                </td>
+                                <td class="px-5 py-4 text-xs text-gray-400">{{ application.applied_at|date:"M d, Y" }}</td>
+                                <td class="px-5 py-4">
+                                    <a href="{% url 'job_detail' application.job.id %}" class="text-primary text-xs font-semibold hover:underline">View</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="px-5 py-12 text-center text-gray-400 text-sm">
+                                    No applications yet. Find a job below!
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section>
+                <h2 class="font-serif text-xl text-gray-800 mb-3">Quick Actions</h2>
+                <div class="space-y-3">
+                    <button onclick="scrollToJobs(event)"
+                            class="w-full flex items-center gap-4 bg-primary text-white p-4 rounded-2xl hover:bg-teal-700 transition-all shadow-md shadow-primary/20 font-semibold">
+                        <span class="material-icons-round">travel_explore</span> Find New Jobs
+                    </button>
+                    <a href="{% url 'profile' %}"
+                       class="w-full flex items-center gap-4 bg-white text-gray-700 border border-gray-200 p-4 rounded-2xl hover:border-primary hover:text-primary transition-all shadow-sm font-semibold no-underline">
+                        <span class="material-icons-round">account_circle</span> Update Profile
+                    </a>
+                    <button onclick="requestLocation()"
+                            class="w-full flex items-center gap-4 bg-white text-gray-700 border border-gray-200 p-4 rounded-2xl hover:border-primary hover:text-primary transition-all shadow-sm font-semibold"
+                            id="location-btn">
+                        <span class="material-icons-round">my_location</span>
+                        <span id="location-btn-text">Share My Location</span>
+                    </button>
+                </div>
+
+                <!-- Location info card -->
+                <div id="location-card" class="mt-4 hidden bg-primary/5 border border-primary/20 rounded-2xl p-4">
+                    <p class="text-xs font-semibold text-primary mb-1 flex items-center gap-1">
+                        <span class="material-icons-round text-sm">check_circle</span> Location Active
+                    </p>
+                    <p id="location-card-text" class="text-xs text-gray-500"></p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════════════
+             JOB BROWSER (search + filters + cards)
+        ═════════════════════════════════════════════════════════════ -->
+        <section id="jobs-section" class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-serif text-xl text-gray-800">
+                        <span id="jobs-heading">Job Recommendations</span>
+                    </h2>
+                    <p id="jobs-subheading" class="text-xs text-gray-400 mt-0.5"></p>
+                </div>
+
+                <!-- Sort tabs -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="setSort('nearby')"  id="sort-nearby"  class="filter-pill active">📍 Nearest</button>
+                    <button onclick="setSort('salary')"  id="sort-salary"  class="filter-pill">💰 Top Pay</button>
+                    <button onclick="setSort('recent')"  id="sort-recent"  class="filter-pill">🕐 Newest</button>
+                </div>
+            </div>
+
+            <!-- Filter row -->
+            <div class="flex flex-wrap gap-2 items-center">
+                <!-- Category filter -->
+                <select id="filter-category"
+                        onchange="runSearch()"
+                        class="px-4 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:border-primary cursor-pointer">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <!-- Radius filter (only active when location known) -->
+                <select id="filter-radius"
+                        onchange="runSearch()"
+                        class="px-4 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:border-primary cursor-pointer">
+                    <option value="">Any Distance</option>
+                    <option value="10">Within 10 km</option>
+                    <option value="25">Within 25 km</option>
+                    <option value="50">Within 50 km</option>
+                    <option value="100">Within 100 km</option>
+                </select>
+
+                <!-- Location text override -->
+                <div class="relative">
+                    <span class="material-icons-round absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-base">location_on</span>
+                    <input id="filter-location"
+                           type="text"
+                           placeholder="City / State"
+                           oninput="debounceSearch()"
+                           class="pl-8 pr-3 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:border-primary w-36">
+                </div>
+
+                <span id="results-count" class="text-xs text-gray-400 ml-auto"></span>
+            </div>
+
+            <!-- Job cards grid -->
+            <div id="job-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <!-- Skeleton loaders while JS fetches -->
+                {% for job in recommended_jobs %}
+                <div class="job-card" data-job-id="{{ job.id }}">
+                    {% if job.image %}
+                    <img class="w-full h-28 object-cover" src="{{ job.image.url }}" alt="{{ job.title }}">
+                    {% else %}
+                    <div class="w-full h-28 bg-gradient-to-br from-primary to-teal-400 flex items-center justify-center">
+                        <span class="material-icons-round text-white text-3xl opacity-60">work</span>
+                    </div>
+                    {% endif %}
+                    <div class="p-4 flex-1 flex flex-col gap-2">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-gray-800 text-sm leading-snug">{{ job.title|truncatechars:28 }}</h4>
+                                <p class="text-xs text-gray-400">{{ job.company }}</p>
+                            </div>
+                            {% if job.country_flag %}
+                            <img class="w-6 h-4 rounded shadow-sm border border-gray-100 shrink-0" src="{{ job.country_flag }}" alt="">
+                            {% endif %}
+                        </div>
+                        <p class="text-xs text-gray-500 flex items-center gap-1">
+                            <span class="material-icons-round text-sm text-gray-300">location_on</span>
+                            {{ job.location|truncatechars:30 }}
+                        </p>
+                        {% if job.category %}
+                        <span class="text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full w-fit">{{ job.category.name }}</span>
+                        {% endif %}
+                        <div class="mt-auto pt-3 border-t border-gray-50 flex items-center justify-between gap-2">
+                            <span class="text-primary font-bold text-xs">{{ job.get_salary_range }}</span>
+                            <button onclick="applyJob({{ job.id }}, this)"
+                                    class="bg-primary text-white text-xs px-3 py-1.5 rounded-lg hover:bg-teal-700 transition-colors font-semibold shrink-0">
+                                Apply
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="col-span-full text-center text-gray-400 py-12 text-sm">No jobs available right now.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ═══════════════ APPLY MODAL ════════════════════════════════════════ -->
+<div id="apply-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="font-serif text-xl text-gray-800">Apply for Job</h3>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+        <p id="modal-job-title" class="text-sm font-semibold text-primary"></p>
+        <textarea id="cover-letter" rows="4" placeholder="Write a short cover letter (optional)…"
+                  class="w-full border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:border-primary resize-none"></textarea>
+        <div class="flex gap-3">
+            <button onclick="submitApplication()"
+                    class="flex-1 py-3 bg-primary text-white font-bold rounded-xl hover:bg-teal-700 transition-colors text-sm">
+                Submit Application
+            </button>
+            <button onclick="closeModal()"
+                    class="px-4 py-3 border border-gray-200 text-gray-600 font-semibold rounded-xl hover:bg-gray-50 text-sm">
+                Cancel
+            </button>
+        </div>
+        <p id="modal-error" class="hidden text-red-500 text-xs"></p>
+    </div>
+</div>
+
+<!-- ═══════════════ TOAST ═════════════════════════════════════════════ -->
+<div id="toast"
+     class="hidden fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-white text-sm font-semibold max-w-xs">
+    <span class="material-icons-round text-xl" id="toast-icon">check_circle</span>
+    <span id="toast-msg"></span>
+</div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────
+const CSRF     = document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+let   workerLat  = {{ worker_lat|default:"null" }};
+let   workerLon  = {{ worker_lon|default:"null" }};
+let   currentSort = 'nearby';
+let   pendingJobId = null;
+let   searchTimer  = null;
+
+// ── Init ─────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    updateLocationUI();
+    // If already have coords, reflect in sidebar
+    if (workerLat && workerLon) dismissBanner();
+    // Refresh stats via AJAX
+    fetchStats();
+});
+
+// ── Location ─────────────────────────────────────────────────────────
+function requestLocation() {
+    if (!navigator.geolocation) {
+        showToast('Geolocation not supported by your browser', 'error');
+        return;
+    }
+    document.getElementById('location-btn-text').textContent = 'Detecting…';
+    navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+            workerLat = pos.coords.latitude;
+            workerLon = pos.coords.longitude;
+            // Save to backend
+            await fetch('/api/save-location/', {
+                method:  'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                body:    JSON.stringify({ latitude: workerLat, longitude: workerLon }),
+            });
+            updateLocationUI();
+            dismissBanner();
+            showToast('Location saved – showing nearby jobs first!', 'success');
+            runSearch();  // Reload jobs with geo sort
+        },
+        (err) => {
+            showToast('Could not get location. Please allow location access.', 'error');
+            document.getElementById('location-btn-text').textContent = 'Share My Location';
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+    );
+}
+
+function updateLocationUI() {
+    const icon = document.getElementById('loc-icon');
+    const text = document.getElementById('loc-text');
+    const btn  = document.getElementById('location-btn-text');
+    const card = document.getElementById('location-card');
+    const cardText = document.getElementById('location-card-text');
+
+    if (workerLat && workerLon) {
+        icon.textContent = 'location_on';
+        icon.classList.add('text-accent');
+        text.textContent = `${workerLat.toFixed(3)}, ${workerLon.toFixed(3)}`;
+        btn.textContent  = 'Update Location';
+        card.classList.remove('hidden');
+        cardText.textContent = `Lat ${workerLat.toFixed(4)}, Lon ${workerLon.toFixed(4)} – jobs sorted by proximity.`;
+    } else {
+        icon.textContent = 'location_off';
+        icon.classList.remove('text-accent');
+        text.textContent = 'Location off';
+        btn.textContent  = 'Share My Location';
+        card.classList.add('hidden');
+    }
+}
+
+function dismissBanner() {
+    const b = document.getElementById('location-banner');
+    if (b) b.style.display = 'none';
+}
+
+// ── Sort ─────────────────────────────────────────────────────────────
+function setSort(type) {
+    currentSort = type;
+    ['nearby','salary','recent'].forEach(t => {
+        document.getElementById(`sort-${t}`).classList.toggle('active', t === type);
+    });
+
+    const hd = document.getElementById('jobs-heading');
+    const sh = document.getElementById('jobs-subheading');
+    if (type === 'nearby') { hd.textContent = 'Nearest Jobs'; sh.textContent = workerLat ? 'Sorted by distance from your location' : 'Enable location for accurate results'; }
+    if (type === 'salary') { hd.textContent = 'Top Paying Jobs'; sh.textContent = 'Sorted by salary (highest first)'; }
+    if (type === 'recent') { hd.textContent = 'Newest Listings'; sh.textContent = 'Most recently posted jobs'; }
+
+    runSearch();
+}
+
+// ── Search ────────────────────────────────────────────────────────────
+function debounceSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 400);
+}
+
+async function runSearch() {
+    const q        = document.getElementById('search-input').value.trim();
+    const category = document.getElementById('filter-category').value;
+    const radius   = document.getElementById('filter-radius').value;
+    const location = document.getElementById('filter-location').value.trim();
+
+    let url = `/api/search-jobs/?sort_by=${currentSort}&q=${encodeURIComponent(q)}&category=${category}&location=${encodeURIComponent(location)}&radius_km=${radius}`;
+    if (workerLat && workerLon) url += `&lat=${workerLat}&lon=${workerLon}`;
+
+    showSkeletons();
+
+    try {
+        const res  = await fetch(url, { headers: { 'X-CSRFToken': CSRF } });
+        const data = await res.json();
+        renderJobCards(data.jobs || []);
+        document.getElementById('results-count').textContent =
+            data.total > 0 ? `${data.total} job${data.total !== 1 ? 's' : ''} found` : '';
+    } catch {
+        showToast('Search failed. Please try again.', 'error');
+    }
+}
+
+// ── Render ────────────────────────────────────────────────────────────
+function showSkeletons() {
+    const container = document.getElementById('job-cards');
+    container.innerHTML = Array(8).fill(`
+        <div class="job-card">
+            <div class="skeleton h-28 w-full"></div>
+            <div class="p-4 space-y-2">
+                <div class="skeleton h-4 w-3/4 rounded"></div>
+                <div class="skeleton h-3 w-1/2 rounded"></div>
+                <div class="skeleton h-3 w-full rounded"></div>
+                <div class="skeleton h-8 w-full rounded-lg mt-3"></div>
+            </div>
+        </div>`).join('');
+}
+function applyJob(jobId, buttonElement) {
+    // Get the job title from the card
+    const jobCard = buttonElement.closest('.job-card');
+    const titleElement = jobCard.querySelector('h4');
+    const companyElement = jobCard.querySelector('.text-gray-400');
+    
+    let jobTitle = titleElement ? titleElement.textContent : 'Job';
+    let company = companyElement ? companyElement.textContent : 'Company';
+    
+    // Open the modal with the job details
+    openApplyModal(jobId, `${jobTitle} @ ${company}`);
+}
+
+function renderJobCards(jobs) {
+    const container = document.getElementById('job-cards');
+    if (!jobs.length) {
+        container.innerHTML = `<p class="col-span-full text-center text-gray-400 py-16 text-sm">No jobs match your search.</p>`;
+        return;
+    }
+
+    container.innerHTML = jobs.map(job => {
+        const distLabel = job.distance_km !== null
+            ? `<span class="inline-flex items-center gap-0.5 text-[10px] text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full">
+                   <span class="material-icons-round text-xs">near_me</span>${job.distance_km} km away
+               </span>`
+            : '';
+
+        const salaryBadge = job.salary_value > 0
+            ? `<span class="text-primary font-bold text-xs">${escapeHtml(job.salary)}</span>`
+            : `<span class="text-gray-400 text-xs italic">${escapeHtml(job.salary)}</span>`;
+
+        const headerBg = job.image_url
+            ? `<img class="w-full h-28 object-cover" src="${job.image_url}" alt="${escapeHtml(job.title)}">`
+            : `<div class="w-full h-28 bg-gradient-to-br from-primary to-teal-400 flex items-center justify-center">
+                   <span class="material-icons-round text-white text-3xl opacity-60">work</span>
+               </div>`;
+
+        const flagHtml = job.country_flag
+            ? `<img class="w-6 h-4 rounded shadow-sm border border-gray-100 shrink-0" src="${job.country_flag}" alt="">`
+            : '';
+
+        // Escape job title and company for the button onclick
+        const escapedTitle = escapeHtml(job.title).replace(/'/g, "\\'");
+        const escapedCompany = escapeHtml(job.company).replace(/'/g, "\\'");
+
+        return `
+        <div class="job-card" data-job-id="${job.id}">
+            ${headerBg}
+            <div class="p-4 flex-1 flex flex-col gap-2">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h4 class="font-bold text-gray-800 text-sm leading-snug">${escapeHtml(job.title.slice(0,28))}${job.title.length>28?'…':''}</h4>
+                        <p class="text-xs text-gray-400">${escapeHtml(job.company)}</p>
+                    </div>
+                    ${flagHtml}
+                </div>
+                <p class="text-xs text-gray-500 flex items-center gap-1">
+                    <span class="material-icons-round text-sm text-gray-300">location_on</span>
+                    ${escapeHtml(job.location.slice(0,32))}${job.location.length>32?'…':''}
+                </p>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    ${job.category ? `<span class="text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">${escapeHtml(job.category)}</span>` : ''}
+                    ${distLabel}
+                </div>
+                <div class="mt-auto pt-3 border-t border-gray-50 flex items-center justify-between gap-2">
+                    ${salaryBadge}
+                    <button onclick="openApplyModal(${job.id}, '${escapedTitle} @ ${escapedCompany}')"
+                            class="bg-primary text-white text-xs px-3 py-1.5 rounded-lg hover:bg-teal-700 transition-colors font-semibold shrink-0">
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// ── Apply (modal flow) ────────────────────────────────────────────────
+function openApplyModal(jobId, title) {
+    pendingJobId = jobId;
+    document.getElementById('modal-job-title').textContent = title;
+    document.getElementById('cover-letter').value = '';
+    document.getElementById('modal-error').classList.add('hidden');
+    document.getElementById('apply-modal').classList.remove('hidden');
+}
+
+function closeModal() {
+    document.getElementById('apply-modal').classList.add('hidden');
+    pendingJobId = null;
+}
+
+async function submitApplication() {
+    if (!pendingJobId) return;
+    const cover = document.getElementById('cover-letter').value;
+    const errEl = document.getElementById('modal-error');
+    const submitBtn = document.querySelector('#apply-modal button[onclick="submitApplication()"]');
+    
+    // Disable submit button to prevent double submission
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+    }
+    
+    errEl.classList.add('hidden');
+
+    try {
+        const fd = new FormData();
+        fd.append('cover_letter', cover);
+        const res = await fetch(`/api/apply-job/${pendingJobId}/`, {
+            method: 'POST', 
+            body: fd, 
+            headers: { 'X-CSRFToken': CSRF }
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+            closeModal();
+            showToast('Application submitted successfully!', 'success');
+            fetchStats(); // Refresh stats to update the applied count
+            // Reload the page after a short delay to update the UI
+            setTimeout(() => window.location.reload(), 1500);
+        } else {
+            errEl.textContent = result.error || 'Failed to apply. Please try again.';
+            errEl.classList.remove('hidden');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Application';
+            }
+        }
+    } catch (error) {
+        console.error('Application error:', error);
+        errEl.textContent = 'Network error. Please check your connection.';
+        errEl.classList.remove('hidden');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Application';
+        }
+    }
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────
+async function fetchStats() {
+    try {
+        const res  = await fetch('/api/dashboard-stats/', { headers: { 'X-CSRFToken': CSRF } });
+        const data = await res.json();
+        document.getElementById('stat-total').textContent     = data.total_jobs     || 0;
+        document.getElementById('stat-applied').textContent   = data.applied_jobs   || 0;
+        document.getElementById('stat-interviews').textContent= data.interviews     || 0;
+        document.getElementById('stat-approved').textContent  = data.approved_jobs  || 0;
+        document.getElementById('applied-badge').textContent  = data.applied_jobs   || 0;
+    } catch { /* silently ignore */ }
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+    const t  = document.getElementById('toast');
+    const ic = document.getElementById('toast-icon');
+    const ms = document.getElementById('toast-msg');
+    ms.textContent  = msg;
+    ic.textContent  = type === 'success' ? 'check_circle' : 'error';
+    t.className     = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-white text-sm font-semibold max-w-xs
+        ${type === 'success' ? 'bg-emerald-600' : 'bg-red-500'}`;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 3500);
+}
+
+// ── Helper function to escape HTML ────────────────────────────────────
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────
+function scrollToJobs(e) {
+    if (e) e.preventDefault();
+    document.getElementById('jobs-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function loadAppliedJobs(e) {
+    if (e) e.preventDefault();
+    window.location.href = "{% url 'my_applications' %}";
+}
+
+async function doLogout(e) {
+    e.preventDefault();
+    await fetch('/api/logout/', { method: 'POST', headers: { 'X-CSRFToken': CSRF } });
+    window.location.href = '/';
+}
+
+// Close modal on backdrop click
+document.getElementById('apply-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>

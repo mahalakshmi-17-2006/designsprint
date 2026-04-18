@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Job Details | MigrantJobs Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                primary: '#007f80',
+                accent:  '#FF8C00',
+                beige:   '#f5f5dc',
+            },
+            fontFamily: { sans: ['"DM Sans"', 'sans-serif'], serif: ['"DM Serif Display"', 'serif'] },
+        }
+    }
+}
+</script>
+<style>
+* { box-sizing: border-box; }
+body { background: #f4f4e8; font-family: "DM Sans", sans-serif; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-thumb { background: rgba(0,127,128,.25); border-radius: 10px; }
+
+/* Sidebar */
+.sidebar-link { @apply flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all duration-200 text-white/70 hover:text-white hover:bg-white/10; }
+.sidebar-link.active { @apply bg-white/15 text-white; }
+
+/* Status badges */
+.badge { @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold; }
+.badge-applied { @apply bg-emerald-100 text-emerald-700; }
+
+/* Animation */
+@keyframes slideDown {
+    from { opacity:0; transform:translateY(-10px); }
+    to { opacity:1; transform:translateY(0); }
+}
+.animate-slide-down {
+    animation: slideDown 0.3s ease-out;
+}
+
+/* Modal */
+.modal-backdrop {
+    animation: fadeIn 0.2s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Share button */
+.share-btn:hover .share-tooltip {
+    display: flex;
+}
+.share-tooltip {
+    display: none;
+}
+</style>
+</head>
+<body class="h-screen flex overflow-hidden">
+{% csrf_token %}
+
+<!-- Sidebar -->
+<aside class="w-[230px] shrink-0 bg-primary text-white flex flex-col h-full shadow-xl z-20">
+    <div class="px-5 py-6 flex items-center gap-3 border-b border-white/10">
+        <span class="material-icons-round text-accent text-3xl">handshake</span>
+        <span class="font-serif text-lg leading-tight">MigrantJobs<br><span class="font-sans font-semibold text-sm tracking-widest opacity-80">HUB</span></span>
+    </div>
+
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <a href="{% url 'dashboard' %}" class="sidebar-link">
+            <span class="material-icons-round text-xl">dashboard</span> Dashboard
+        </a>
+        <a href="{% url 'dashboard' %}#jobs-section" class="sidebar-link">
+            <span class="material-icons-round text-xl">travel_explore</span> Browse Jobs
+        </a>
+        <a href="{% url 'my_applications' %}" class="sidebar-link">
+            <span class="material-icons-round text-xl">work_outline</span> My Applications
+        </a>
+        <a href="#" class="sidebar-link">
+            <span class="material-icons-round text-xl">bookmark_border</span> Saved Jobs
+        </a>
+        <a href="{% url 'profile' %}" class="sidebar-link">
+            <span class="material-icons-round text-xl">person_outline</span> My Profile
+        </a>
+    </nav>
+
+    <div class="px-3 py-4 border-t border-white/10 space-y-1">
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-white/60">
+            <span class="material-icons-round text-sm">person</span>
+            <span>{{ request.user.profile.name|default:"Worker" }}</span>
+        </div>
+        <a href="#" onclick="doLogout(event)" class="sidebar-link">
+            <span class="material-icons-round text-xl">logout</span> Logout
+        </a>
+    </div>
+</aside>
+
+<!-- Main Content -->
+<div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Top Nav -->
+    <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 gap-4 z-10 shrink-0">
+        <div class="flex items-center gap-3">
+            <a href="javascript:history.back()" class="text-gray-500 hover:text-primary transition-colors">
+                <span class="material-icons-round">arrow_back</span>
+            </a>
+            <h1 class="font-serif text-2xl text-gray-800">Job Details</h1>
+        </div>
+        <div class="flex items-center gap-5 shrink-0">
+            <button onclick="shareJob()" class="relative share-btn text-gray-500 hover:text-primary transition-colors">
+                <span class="material-icons-round">share</span>
+                <div class="share-tooltip absolute bottom-full right-0 mb-2 bg-gray-800 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+                    Share this job
+                </div>
+            </button>
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-primary/10 border-2 border-primary/20 flex items-center justify-center text-primary font-bold text-sm">
+                    {{ request.user.profile.name|first|upper|default:"W" }}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Scrollable body -->
+    <main class="flex-1 overflow-y-auto px-6 py-6">
+        <div class="max-w-4xl mx-auto space-y-6">
+            
+            <!-- Job Header Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                {% if job.image %}
+                <div class="h-48 bg-cover bg-center" style="background-image: url('{{ job.image.url }}')"></div>
+                {% else %}
+                <div class="h-32 bg-gradient-to-r from-primary to-teal-500 flex items-center justify-center">
+                    <span class="material-icons-round text-white text-5xl opacity-50">business</span>
+                </div>
+                {% endif %}
+                
+                <div class="p-6">
+                    <div class="flex justify-between items-start gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2 flex-wrap">
+                                {% if job.category %}
+                                <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
+                                    {{ job.category.name }}
+                                </span>
+                                {% endif %}
+                                {% if job.country_flag %}
+                                <img class="w-5 h-4 rounded shadow-sm" src="{{ job.country_flag }}" alt="Flag">
+                                {% endif %}
+                                {% if job.status == 'active' %}
+                                <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full">
+                                    ● Active
+                                </span>
+                                {% endif %}
+                            </div>
+                            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">{{ job.title }}</h1>
+                            <div class="flex items-center gap-2 text-gray-600 mb-1">
+                                <span class="material-icons-round text-sm">business</span>
+                                <span class="text-sm">{{ job.company }}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-gray-600">
+                                <span class="material-icons-round text-sm">location_on</span>
+                                <span class="text-sm">{{ job.location }}</span>
+                                {% if job.latitude and job.longitude %}
+                                <button onclick="viewOnMap()" class="text-primary text-xs hover:underline ml-2">
+                                    View on map →
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-primary font-bold text-xl mb-1">{{ job.get_salary_range }}</div>
+                            <div class="text-xs text-gray-400">per month</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Info Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                    <span class="material-icons-round text-primary text-2xl">schedule</span>
+                    <p class="text-xs text-gray-500 mt-1">Posted</p>
+                    <p class="text-sm font-semibold text-gray-700">{{ job.created_at|date:"M d, Y" }}</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                    <span class="material-icons-round text-primary text-2xl">people</span>
+                    <p class="text-xs text-gray-500 mt-1">Applications</p>
+                    <p class="text-sm font-semibold text-gray-700">{{ job.applications.count }}</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                    <span class="material-icons-round text-primary text-2xl">trending_up</span>
+                    <p class="text-xs text-gray-500 mt-1">Experience</p>
+                    <p class="text-sm font-semibold text-gray-700">{{ job.requirements|truncatewords:3|default:"Not specified" }}</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center">
+                    <span class="material-icons-round text-primary text-2xl">work</span>
+                    <p class="text-xs text-gray-500 mt-1">Job Type</p>
+                    <p class="text-sm font-semibold text-gray-700">Full Time</p>
+                </div>
+            </div>
+
+            <!-- Job Description -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+                <h2 class="font-serif text-xl text-gray-800 flex items-center gap-2">
+                    <span class="material-icons-round text-primary">description</span>
+                    Job Description
+                </h2>
+                <div class="prose prose-sm max-w-none text-gray-700 whitespace-pre-wrap">
+                    {{ job.description|linebreaks }}
+                </div>
+            </div>
+
+            <!-- Requirements -->
+            {% if job.requirements %}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+                <h2 class="font-serif text-xl text-gray-800 flex items-center gap-2">
+                    <span class="material-icons-round text-primary">checklist</span>
+                    Requirements & Qualifications
+                </h2>
+                <div class="prose prose-sm max-w-none text-gray-700 whitespace-pre-wrap">
+                    {{ job.requirements|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Key Responsibilities (if any) - You can add this to your Job model if needed -->
+            {% if job.responsibilities %}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+                <h2 class="font-serif text-xl text-gray-800 flex items-center gap-2">
+                    <span class="material-icons-round text-primary">task_alt</span>
+                    Key Responsibilities
+                </h2>
+                <div class="prose prose-sm max-w-none text-gray-700 whitespace-pre-wrap">
+                    {{ job.responsibilities|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- About the Company -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+                <h2 class="font-serif text-xl text-gray-800 flex items-center gap-2">
+                    <span class="material-icons-round text-primary">info</span>
+                    About {{ job.company }}
+                </h2>
+                <div class="text-gray-700 text-sm">
+                    <p>{{ job.company }} is hiring for the position of {{ job.title }}. 
+                    {% if job.posted_by.employer_profile %}
+                    For more information, you can contact the employer through the platform after applying.
+                    {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="sticky bottom-6 bg-white rounded-2xl shadow-lg border border-gray-200 p-4 flex flex-col sm:flex-row gap-3">
+                {% if applied %}
+                    <div class="flex-1 bg-emerald-50 text-emerald-700 rounded-xl p-3 text-center flex items-center justify-center gap-2">
+                        <span class="material-icons-round">check_circle</span>
+                        <span class="font-semibold">You have already applied for this position</span>
+                    </div>
+                    <a href="{% url 'my_applications' %}" class="px-6 py-3 bg-primary text-white rounded-xl font-semibold hover:bg-teal-700 transition-colors text-center">
+                        View Application Status
+                    </a>
+                {% else %}
+                    <button onclick="openApplyModal()" class="flex-1 bg-accent hover:bg-orange-600 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-accent/20 flex items-center justify-center gap-2">
+                        <span class="material-icons-round">send</span>
+                        Apply Now
+                    </button>
+                    <button onclick="saveJob()" class="px-6 py-3 border-2 border-primary text-primary hover:bg-primary/5 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2">
+                        <span class="material-icons-round">bookmark_border</span>
+                        Save Job
+                    </button>
+                {% endif %}
+                <button onclick="window.print()" class="px-6 py-3 border border-gray-200 text-gray-600 hover:bg-gray-50 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2">
+                    <span class="material-icons-round">print</span>
+                    Print
+                </button>
+            </div>
+
+            <!-- Similar Jobs Section -->
+            <div class="space-y-4">
+                <h2 class="font-serif text-xl text-gray-800">Similar Jobs You Might Like</h2>
+                <div id="similar-jobs" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Loading skeleton -->
+                    <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                        <div class="skeleton h-4 w-3/4 rounded mb-2"></div>
+                        <div class="skeleton h-3 w-1/2 rounded"></div>
+                        <div class="skeleton h-8 w-full rounded mt-3"></div>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                        <div class="skeleton h-4 w-3/4 rounded mb-2"></div>
+                        <div class="skeleton h-3 w-1/2 rounded"></div>
+                        <div class="skeleton h-8 w-full rounded mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Apply Modal -->
+<div id="apply-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div class="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between">
+            <h3 class="font-serif text-xl text-gray-800">Apply for {{ job.title }}</h3>
+            <button onclick="closeApplyModal()" class="text-gray-400 hover:text-gray-600">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+        <div class="p-6 space-y-4">
+            <div class="bg-primary/5 rounded-lg p-4">
+                <p class="text-sm text-gray-600 mb-1">You're applying for:</p>
+                <p class="font-semibold text-gray-800">{{ job.title }} at {{ job.company }}</p>
+                <p class="text-sm text-primary mt-1">{{ job.get_salary_range }}</p>
+            </div>
+            
+            <div class="space-y-3">
+                <label class="block text-sm font-semibold text-gray-700">Cover Letter <span class="text-gray-400 text-xs font-normal">(Optional)</span></label>
+                <textarea id="cover-letter" rows="6" 
+                    placeholder="Tell the employer why you're a great fit for this position. Highlight your relevant skills and experience..."
+                    class="w-full border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:border-primary resize-none"></textarea>
+                <p class="text-xs text-gray-400">Tip: Personalize your cover letter to increase your chances of getting hired!</p>
+            </div>
+            
+            <div class="flex gap-3 pt-4">
+                <button onclick="submitApplication()" id="submit-apply-btn" class="flex-1 py-3 bg-primary text-white font-bold rounded-xl hover:bg-teal-700 transition-colors text-sm">
+                    Submit Application
+                </button>
+                <button onclick="closeApplyModal()" class="px-6 py-3 border border-gray-200 text-gray-600 font-semibold rounded-xl hover:bg-gray-50 text-sm">
+                    Cancel
+                </button>
+            </div>
+            <div id="apply-error" class="hidden text-red-500 text-xs text-center"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="hidden fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-white text-sm font-semibold max-w-xs"></div>
+
+<script>
+// Get CSRF token
+const CSRF = document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+
+// Load similar jobs
+async function loadSimilarJobs() {
+    const container = document.getElementById('similar-jobs');
+    const currentCategory = {{ job.category.id|default:"null" }};
+    const currentJobId = {{ job.id }};
+    
+    try {
+        let url = `/api/search-jobs/?sort_by=recent&category=${currentCategory || ''}`;
+        const response = await fetch(url, { headers: { 'X-CSRFToken': CSRF } });
+        const data = await response.json();
+        
+        // Filter out current job and take first 2 similar jobs
+        const similarJobs = (data.jobs || [])
+            .filter(job => job.id !== currentJobId)
+            .slice(0, 2);
+        
+        if (similarJobs.length > 0) {
+            container.innerHTML = similarJobs.map(job => `
+                <a href="/job/${job.id}/" class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-all block no-underline">
+                    <h4 class="font-bold text-gray-800 text-sm mb-1">${escapeHtml(job.title)}</h4>
+                    <p class="text-xs text-gray-500 mb-2">${escapeHtml(job.company)} • ${escapeHtml(job.location)}</p>
+                    <p class="text-primary font-semibold text-xs">${escapeHtml(job.salary)}</p>
+                </a>
+            `).join('');
+        } else {
+            container.innerHTML = `
+                <div class="col-span-2 text-center py-8 text-gray-400 text-sm">
+                    No similar jobs found at the moment.
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('Error loading similar jobs:', error);
+        container.innerHTML = `
+            <div class="col-span-2 text-center py-8 text-gray-400 text-sm">
+                Unable to load similar jobs.
+            </div>
+        `;
+    }
+}
+
+// Apply modal functions
+function openApplyModal() {
+    document.getElementById('apply-modal').classList.remove('hidden');
+}
+
+function closeApplyModal() {
+    document.getElementById('apply-modal').classList.add('hidden');
+    document.getElementById('cover-letter').value = '';
+    document.getElementById('apply-error').classList.add('hidden');
+}
+
+async function submitApplication() {
+    const coverLetter = document.getElementById('cover-letter').value;
+    const submitBtn = document.getElementById('submit-apply-btn');
+    const errorEl = document.getElementById('apply-error');
+    
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+    errorEl.classList.add('hidden');
+    
+    try {
+        const formData = new FormData();
+        formData.append('cover_letter', coverLetter);
+        
+        const response = await fetch(`/api/apply-job/{{ job.id }}/`, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-CSRFToken': CSRF }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            closeApplyModal();
+            showToast('Application submitted successfully!', 'success');
+            // Reload the page to show "already applied" state
+            setTimeout(() => window.location.reload(), 1500);
+        } else {
+            errorEl.textContent = result.error || 'Failed to submit application. Please try again.';
+            errorEl.classList.remove('hidden');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Application';
+        }
+    } catch (error) {
+        errorEl.textContent = 'Network error. Please check your connection.';
+        errorEl.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Application';
+    }
+}
+
+// Save job function (to be implemented)
+async function saveJob() {
+    showToast('Save feature coming soon!', 'info');
+}
+
+// View on map function
+function viewOnMap() {
+    const lat = {{ job.latitude|default:"null" }};
+    const lng = {{ job.longitude|default:"null" }};
+    if (lat && lng) {
+        window.open(`https://www.google.com/maps?q=${lat},${lng}`, '_blank');
+    }
+}
+
+// Share job function
+function shareJob() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ job.title }} at {{ job.company }}',
+            text: 'Check out this job opportunity!',
+            url: window.location.href,
+        }).catch(() => {
+            copyToClipboard();
+        });
+    } else {
+        copyToClipboard();
+    }
+}
+
+function copyToClipboard() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+        showToast('Job link copied to clipboard!', 'success');
+    }).catch(() => {
+        showToast('Failed to copy link', 'error');
+    });
+}
+
+// Show toast notification
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    const icon = type === 'success' ? 'check_circle' : (type === 'error' ? 'error' : 'info');
+    const bgColor = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-red-500' : 'bg-blue-500');
+    
+    toast.innerHTML = `
+        <span class="material-icons-round">${icon}</span>
+        <span>${escapeHtml(message)}</span>
+    `;
+    toast.className = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-white text-sm font-semibold max-w-xs ${bgColor}`;
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 3500);
+}
+
+// Helper function to escape HTML
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Logout function
+async function doLogout(e) {
+    e.preventDefault();
+    await fetch('/api/logout/', { method: 'POST', headers: { 'X-CSRFToken': CSRF } });
+    window.location.href = '/';
+}
+
+// Close modal on backdrop click
+document.getElementById('apply-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeApplyModal();
+});
+
+// Load similar jobs on page load
+document.addEventListener('DOMContentLoaded', () => {
+    loadSimilarJobs();
+});
+
+// Add CSS for skeleton loading
+const style = document.createElement('style');
+style.textContent = `
+    .skeleton {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.4s infinite;
+    }
+    @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>

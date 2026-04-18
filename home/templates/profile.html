@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>My Profile | MigrantJobs Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                primary: '#007f80',
+                accent:  '#FF8C00',
+                beige:   '#f5f5dc',
+            },
+            fontFamily: { sans: ['"DM Sans"', 'sans-serif'], serif: ['"DM Serif Display"', 'serif'] },
+        }
+    }
+}
+</script>
+<style>
+* { box-sizing: border-box; }
+body { background: #f4f4e8; font-family: "DM Sans", sans-serif; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-thumb { background: rgba(0,127,128,.25); border-radius: 10px; }
+
+/* Sidebar */
+.sidebar-link { @apply flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all duration-200 text-white/70 hover:text-white hover:bg-white/10; }
+.sidebar-link.active { @apply bg-white/15 text-white; }
+
+/* Form styles */
+.form-input {
+    @apply w-full px-4 py-2.5 border border-gray-200 rounded-xl text-gray-700 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all;
+}
+.form-label {
+    @apply block text-sm font-semibold text-gray-700 mb-2;
+}
+
+/* Animation */
+@keyframes slideDown {
+    from { opacity:0; transform:translateY(-10px); }
+    to { opacity:1; transform:translateY(0); }
+}
+.animate-slide-down {
+    animation: slideDown 0.3s ease-out;
+}
+</style>
+</head>
+<body class="h-screen flex overflow-hidden">
+{% csrf_token %}
+
+<!-- Sidebar -->
+<aside class="w-[230px] shrink-0 bg-primary text-white flex flex-col h-full shadow-xl z-20">
+    <div class="px-5 py-6 flex items-center gap-3 border-b border-white/10">
+        <span class="material-icons-round text-accent text-3xl">handshake</span>
+        <span class="font-serif text-lg leading-tight">MigrantJobs<br><span class="font-sans font-semibold text-sm tracking-widest opacity-80">HUB</span></span>
+    </div>
+
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <a href="{% url 'dashboard' %}" class="sidebar-link">
+            <span class="material-icons-round text-xl">dashboard</span> Dashboard
+        </a>
+        <a href="{% url 'dashboard' %}#jobs-section" class="sidebar-link">
+            <span class="material-icons-round text-xl">travel_explore</span> Browse Jobs
+        </a>
+        <a href="{% url 'my_applications' %}" class="sidebar-link">
+            <span class="material-icons-round text-xl">work_outline</span> My Applications
+        </a>
+        <a href="#" class="sidebar-link">
+            <span class="material-icons-round text-xl">bookmark_border</span> Saved Jobs
+        </a>
+        <a href="{% url 'profile' %}" class="sidebar-link active">
+            <span class="material-icons-round text-xl">person_outline</span> My Profile
+        </a>
+    </nav>
+
+    <div class="px-3 py-4 border-t border-white/10 space-y-1">
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-white/60">
+            <span class="material-icons-round text-sm">person</span>
+            <span>{{ profile.name|default:"Worker" }}</span>
+        </div>
+        <a href="#" onclick="doLogout(event)" class="sidebar-link">
+            <span class="material-icons-round text-xl">logout</span> Logout
+        </a>
+    </div>
+</aside>
+
+<!-- Main Content -->
+<div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Top Nav -->
+    <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 gap-4 z-10 shrink-0">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'dashboard' %}" class="text-gray-500 hover:text-primary transition-colors">
+                <span class="material-icons-round">arrow_back</span>
+            </a>
+            <h1 class="font-serif text-2xl text-gray-800">My Profile</h1>
+        </div>
+        <div class="flex items-center gap-5 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-primary/10 border-2 border-primary/20 flex items-center justify-center text-primary font-bold text-sm">
+                    {{ profile.name|first|upper|default:"W" }}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Scrollable body -->
+    <main class="flex-1 overflow-y-auto px-6 py-6">
+        <div class="max-w-4xl mx-auto">
+            
+            <!-- Profile Header Card -->
+            <div class="bg-gradient-to-r from-primary to-teal-600 rounded-2xl p-6 mb-6 text-white">
+                <div class="flex items-center gap-4">
+                    <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                        <span class="material-icons-round text-4xl">person</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold">{{ profile.name }}</h2>
+                        <p class="text-white/80 text-sm">Member since {{ request.user.date_joined|date:"F Y" }}</p>
+                        <p class="text-white/70 text-xs mt-1">@{{ request.user.username }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Information Form -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="border-b border-gray-100 px-6 py-4">
+                    <h3 class="font-serif text-lg text-gray-800 flex items-center gap-2">
+                        <span class="material-icons-round text-primary">edit</span>
+                        Personal Information
+                    </h3>
+                    <p class="text-xs text-gray-400 mt-1">Update your personal details and contact information</p>
+                </div>
+                
+                <form id="profile-form" class="p-6 space-y-5">
+                    <!-- Full Name -->
+                    <div>
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" 
+                               name="name" 
+                               id="name"
+                               value="{{ profile.name }}"
+                               class="form-input"
+                               required>
+                    </div>
+
+                    <!-- Email (Read-only) -->
+                    <div>
+                        <label class="form-label">Email Address</label>
+                        <input type="email" 
+                               value="{{ request.user.email }}"
+                               class="form-input bg-gray-50 text-gray-500 cursor-not-allowed"
+                               readonly
+                               disabled>
+                        <p class="text-xs text-gray-400 mt-1">Email cannot be changed. Contact support if you need to update it.</p>
+                    </div>
+
+                    <!-- Username (Read-only) -->
+                    <div>
+                        <label class="form-label">Username</label>
+                        <input type="text" 
+                               value="{{ request.user.username }}"
+                               class="form-input bg-gray-50 text-gray-500 cursor-not-allowed"
+                               readonly
+                               disabled>
+                    </div>
+
+                    <!-- Age -->
+                    <div>
+                        <label class="form-label">Age *</label>
+                        <input type="number" 
+                               name="age" 
+                               id="age"
+                               value="{{ profile.age }}"
+                               class="form-input"
+                               min="18" 
+                               max="100"
+                               required>
+                        <p class="text-xs text-gray-400 mt-1">Minimum age: 18 years</p>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div>
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" 
+                               name="phone_number" 
+                               id="phone_number"
+                               value="{{ profile.phone_number|default:'' }}"
+                               class="form-input"
+                               placeholder="+91 9876543210">
+                        <p class="text-xs text-gray-400 mt-1">Include country code (e.g., +91 for India)</p>
+                    </div>
+
+                    <!-- Address -->
+                    <div>
+                        <label class="form-label">Address</label>
+                        <textarea name="address" 
+                                  id="address"
+                                  rows="3"
+                                  class="form-input resize-none"
+                                  placeholder="Your full address...">{{ profile.address|default:'' }}</textarea>
+                    </div>
+
+                    <!-- Skills -->
+                    <div>
+                        <label class="form-label">Skills</label>
+                        <textarea name="skills" 
+                                  id="skills"
+                                  rows="3"
+                                  class="form-input resize-none"
+                                  placeholder="e.g., Welding, Carpentry, Plumbing, Electrical Work, Driving...">{{ profile.skills|default:'' }}</textarea>
+                        <p class="text-xs text-gray-400 mt-1">List your skills separated by commas</p>
+                    </div>
+
+                    <!-- Experience Years -->
+                    <div>
+                        <label class="form-label">Years of Experience</label>
+                        <input type="number" 
+                               name="experience_years" 
+                               id="experience_years"
+                               value="{{ profile.experience_years|default:0 }}"
+                               class="form-input"
+                               min="0" 
+                               max="50"
+                               step="1">
+                    </div>
+
+                    <!-- Location Information (Read-only) -->
+                    <div class="bg-primary/5 rounded-xl p-4">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="material-icons-round text-primary">location_on</span>
+                            <h4 class="font-semibold text-gray-800">Location Information</h4>
+                        </div>
+                        {% if profile.latitude and profile.longitude %}
+                            <p class="text-sm text-gray-600">Latitude: {{ profile.latitude }}</p>
+                            <p class="text-sm text-gray-600">Longitude: {{ profile.longitude }}</p>
+                            <p class="text-xs text-gray-400 mt-2">Your location is used to show nearby jobs. You can update it from the dashboard.</p>
+                        {% else %}
+                            <p class="text-sm text-gray-500">No location set. <a href="{% url 'dashboard' %}" class="text-primary hover:underline">Enable location</a> to see nearby jobs.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="flex gap-3 pt-4 border-t border-gray-100">
+                        <button type="submit" 
+                                id="save-btn"
+                                class="flex-1 bg-primary text-white font-semibold py-3 rounded-xl hover:bg-teal-700 transition-colors flex items-center justify-center gap-2">
+                            <span class="material-icons-round">save</span>
+                            Save Changes
+                        </button>
+                        <button type="button" 
+                                onclick="resetForm()"
+                                class="px-6 py-3 border border-gray-200 text-gray-600 font-semibold rounded-xl hover:bg-gray-50 transition-colors">
+                            Reset
+                        </button>
+                    </div>
+
+                    <!-- Error/Success Message -->
+                    <div id="form-message" class="hidden rounded-xl p-3 text-sm"></div>
+                </form>
+            </div>
+
+            <!-- Account Statistics -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                            <span class="material-icons-round text-primary">work</span>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-gray-800" id="total-applications">0</p>
+                            <p class="text-xs text-gray-500">Total Applications</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                            <span class="material-icons-round text-emerald-600">check_circle</span>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-gray-800" id="approved-applications">0</p>
+                            <p class="text-xs text-gray-500">Approved Applications</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <span class="material-icons-round text-blue-600">event_available</span>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-gray-800" id="interview-applications">0</p>
+                            <p class="text-xs text-gray-500">Interviews Scheduled</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Password Change Section -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mt-6">
+                <div class="border-b border-gray-100 px-6 py-4">
+                    <h3 class="font-serif text-lg text-gray-800 flex items-center gap-2">
+                        <span class="material-icons-round text-primary">lock</span>
+                        Change Password
+                    </h3>
+                    <p class="text-xs text-gray-400 mt-1">Update your password to keep your account secure</p>
+                </div>
+                
+                <form id="password-form" class="p-6 space-y-4">
+                    <div>
+                        <label class="form-label">Current Password</label>
+                        <input type="password" 
+                               name="current_password" 
+                               id="current-password"
+                               class="form-input"
+                               required>
+                    </div>
+                    <div>
+                        <label class="form-label">New Password</label>
+                        <input type="password" 
+                               name="new_password" 
+                               id="new-password"
+                               class="form-input"
+                               required>
+                        <p class="text-xs text-gray-400 mt-1">Minimum 8 characters</p>
+                    </div>
+                    <div>
+                        <label class="form-label">Confirm New Password</label>
+                        <input type="password" 
+                               name="confirm_password" 
+                               id="confirm-password"
+                               class="form-input"
+                               required>
+                    </div>
+                    <button type="submit" 
+                            id="change-password-btn"
+                            class="w-full bg-accent text-white font-semibold py-3 rounded-xl hover:bg-orange-600 transition-colors flex items-center justify-center gap-2">
+                        <span class="material-icons-round">vpn_key</span>
+                        Update Password
+                    </button>
+                    <div id="password-message" class="hidden rounded-xl p-3 text-sm"></div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast"
+     class="hidden fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-white text-sm font-semibold max-w-xs">
+    <span class="material-icons-round text-xl" id="toast-icon">check_circle</span>
+    <span id="toast-msg"></span>
+</div>
+
+<script>
+// Get CSRF token
+const CSRF = document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+
+// Load application statistics
+async function loadStatistics() {
+    try {
+        const response = await fetch('/api/dashboard-stats/', {
+            headers: { 'X-CSRFToken': CSRF }
+        });
+        const data = await response.json();
+        
+        document.getElementById('total-applications').textContent = data.applied_jobs || 0;
+        document.getElementById('approved-applications').textContent = data.approved_jobs || 0;
+        document.getElementById('interview-applications').textContent = data.interviews || 0;
+    } catch (error) {
+        console.error('Error loading statistics:', error);
+    }
+}
+
+// Handle profile form submission
+document.getElementById('profile-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const submitBtn = document.getElementById('save-btn');
+    const messageDiv = document.getElementById('form-message');
+    
+    // Disable submit button
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="material-icons-round animate-spin">refresh</span> Saving...';
+    messageDiv.classList.add('hidden');
+    
+    try {
+        const response = await fetch('/api/update-profile/', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-CSRFToken': CSRF }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            messageDiv.className = 'rounded-xl p-3 text-sm bg-emerald-50 text-emerald-700 border border-emerald-200';
+            messageDiv.innerHTML = '<span class="material-icons-round text-sm align-middle mr-1">check_circle</span> ' + result.message;
+            messageDiv.classList.remove('hidden');
+            showToast('Profile updated successfully!', 'success');
+            
+            // Update the sidebar name
+            const newName = document.getElementById('name').value;
+            const sidebarName = document.querySelector('.sidebar-link.active + div .text-white\\/60 span:first-child + span');
+            if (sidebarName) sidebarName.textContent = newName;
+            
+            // Update the header avatar initial
+            const avatarInitial = document.querySelector('.w-9.h-9.rounded-full.text-primary');
+            if (avatarInitial && newName) {
+                avatarInitial.textContent = newName.charAt(0).toUpperCase();
+            }
+            
+            // Scroll to message
+            messageDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            messageDiv.className = 'rounded-xl p-3 text-sm bg-red-50 text-red-700 border border-red-200';
+            messageDiv.innerHTML = '<span class="material-icons-round text-sm align-middle mr-1">error</span> ' + (result.error || 'Failed to update profile');
+            messageDiv.classList.remove('hidden');
+        }
+    } catch (error) {
+        console.error('Error updating profile:', error);
+        messageDiv.className = 'rounded-xl p-3 text-sm bg-red-50 text-red-700 border border-red-200';
+        messageDiv.innerHTML = '<span class="material-icons-round text-sm align-middle mr-1">error</span> Network error. Please try again.';
+        messageDiv.classList.remove('hidden');
+    } finally {
+        // Re-enable submit button
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span class="material-icons-round">save</span> Save Changes';
+        
+        // Auto-hide message after 5 seconds
+        setTimeout(() => {
+            if (messageDiv && !messageDiv.classList.contains('hidden')) {
+                messageDiv.classList.add('hidden');
+            }
+        }, 5000);
+    }
+});
+
+// Handle password change
+document.getElementById('password-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const currentPassword = document.getElementById('current-password').value;
+    const newPassword = document.getElementById('new-password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
+    const submitBtn = document.getElementById('change-password-btn');
+    const messageDiv = document.getElementById('password-message');
+    
+    // Validate passwords
+    if (newPassword.length < 8) {
+        messageDiv.className = 'rounded-xl p-3 text-sm bg-red-50 text-red-700 border border-red-200';
+        messageDiv.innerHTML = '<span class="material-icons-round text-sm align-middle mr-1">error</span> New password must be at least 8 characters long.';
+        messageDiv.classList.remove('hidden');
+        return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+        messageDiv.className = 'rounded-xl p-3 text-sm bg-red-50 text-red-700 border border-red-200';
+        messageDiv.innerHTML = '<span class="material-icons-round text-sm align-middle mr-1">error</span> New passwords do not match.';
+        messageDiv.classList.remove('hidden');
+        return;
+    }
+    
+    // Disable submit button
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="material-icons-round animate-spin">refresh</span> Updating...';
+    messageDiv.classList.add('hidden');
+    
+    try {
+        const formData = new FormData();
+        formData.append('current_password', currentPassword);
+        formData.append('new_password', newPassword);
+        
+        const response = await fetch('/api/change-password/', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-CSRFToken': CSRF }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            messageDiv.className = 'rounded-xl p-3 text-sm bg-emerald-50 text-emerald-700 border border-emerald-200';
+            messageDiv.innerHTML = '<span class="material-icons-round text-sm align-middle mr-1">check_circle</span> ' + result.message;
+            messageDiv.classList.remove('hidden');
+            showToast('Password changed successfully!', 'success');
+            
+            // Clear password fields
+            document.getElementById('current-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+        } else {
+            messageDiv.className = 'rounded-xl p-3 text-sm bg-red-50 text-red-700 border border-red-200';
+            messageDiv.innerHTML = '<span class="material-icons-round text-sm align-middle mr-1">error</span> ' + (result.error || 'Failed to change password');
+            messageDiv.classList.remove('hidden');
+        }
+    } catch (error) {
+        console.error('Error changing password:', error);
+        messageDiv.className = 'rounded-xl p-3 text-sm bg-red-50 text-red-700 border border-red-200';
+        messageDiv.innerHTML = '<span class="material-icons-round text-sm align-middle mr-1">error</span> Network error. Please try again.';
+        messageDiv.classList.remove('hidden');
+    } finally {
+        // Re-enable submit button
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span class="material-icons-round">vpn_key</span> Update Password';
+        
+        // Auto-hide message after 5 seconds
+        setTimeout(() => {
+            if (messageDiv && !messageDiv.classList.contains('hidden')) {
+                messageDiv.classList.add('hidden');
+            }
+        }, 5000);
+    }
+});
+
+// Reset form to original values
+function resetForm() {
+    if (confirm('Reset all changes? Any unsaved changes will be lost.')) {
+        document.getElementById('name').value = '{{ profile.name|escapejs }}';
+        document.getElementById('age').value = '{{ profile.age }}';
+        document.getElementById('phone_number').value = '{{ profile.phone_number|default:""|escapejs }}';
+        document.getElementById('address').value = '{{ profile.address|default:""|escapejs }}';
+        document.getElementById('skills').value = '{{ profile.skills|default:""|escapejs }}';
+        document.getElementById('experience_years').value = '{{ profile.experience_years|default:0 }}';
+        
+        showToast('Form reset to original values', 'info');
+    }
+}
+
+// Show toast notification
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    const icon = type === 'success' ? 'check_circle' : (type === 'error' ? 'error' : 'info');
+    const bgColor = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-red-500' : 'bg-blue-500');
+    
+    toast.innerHTML = `
+        <span class="material-icons-round">${icon}</span>
+        <span>${escapeHtml(message)}</span>
+    `;
+    toast.className = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-white text-sm font-semibold max-w-xs ${bgColor}`;
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 3500);
+}
+
+// Helper function to escape HTML
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Logout function
+async function doLogout(e) {
+    e.preventDefault();
+    await fetch('/api/logout/', { method: 'POST', headers: { 'X-CSRFToken': CSRF } });
+    window.location.href = '/';
+}
+
+// Load statistics on page load
+document.addEventListener('DOMContentLoaded', () => {
+    loadStatistics();
+});
+</script>
+</body>
+</html>

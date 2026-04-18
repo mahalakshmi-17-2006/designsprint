@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#007f80",
+                        "accent": "#FF8C00",
+                        "background-light": "#f5f5dc",
+                        "background-dark": "#0f2323",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    <title>Sign In | MigrantJobs Hub</title>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark min-h-screen flex flex-col items-center justify-center p-4">
+    <!-- Main Container -->
+    <div class="w-full max-w-[480px] flex flex-col items-center">
+        <!-- Logo Section -->
+        <div class="mb-8 flex flex-col items-center gap-2">
+            <div class="size-16 bg-primary rounded-full flex items-center justify-center text-white shadow-lg">
+                <span class="material-symbols-outlined text-4xl">handshake</span>
+            </div>
+            <div class="flex items-center gap-2 mt-4">
+                <span class="material-symbols-outlined text-primary font-bold">public</span>
+                <h1 class="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">MigrantJobs Hub</h1>
+            </div>
+        </div>
+
+        <!-- Card Section -->
+        <div class="w-full bg-white dark:bg-slate-900 rounded-xl shadow-xl p-8 border border-primary/10">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-black text-slate-900 dark:text-slate-100 mb-2">Welcome Back</h2>
+                <p class="text-slate-500 dark:text-slate-400">Enter your credentials to access your account</p>
+            </div>
+
+            <!-- Django Form -->
+            <form id="login-form" class="space-y-6" method="POST" action="{% url 'api_login' %}">
+                {% csrf_token %}
+
+                <!-- Username/Email Field -->
+                <div class="flex flex-col gap-2">
+                    <label class="text-slate-700 dark:text-slate-300 text-sm font-semibold" for="id_username">Username or Email</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl">mail</span>
+                        <input id="id_username" 
+                               class="w-full pl-11 pr-4 py-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" 
+                               name="username" type="text" placeholder="username@example.com" required/>
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="flex flex-col gap-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-slate-700 dark:text-slate-300 text-sm font-semibold" for="id_password">Password</label>
+                        <a class="text-xs font-semibold text-primary hover:text-primary/80 underline decoration-primary/30" href="#">Forgot Password?</a>
+                    </div>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl">lock</span>
+                        <input id="id_password" 
+                               class="w-full pl-11 pr-12 py-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" 
+                               name="password" type="password" placeholder="••••••••" required/>
+                        <button id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" type="button">
+                            <span class="material-symbols-outlined text-xl">visibility</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me -->
+                <div class="flex items-center gap-2">
+                    <input id="remember" class="w-4 h-4 rounded border-slate-300 text-accent focus:ring-accent" name="remember" type="checkbox"/>
+                    <label for="remember" class="text-sm text-slate-600 dark:text-slate-400 cursor-pointer select-none">Remember me</label>
+                </div>
+
+                <!-- Error Display -->
+                <div id="error-message" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm p-3 rounded-lg"></div>
+
+                <!-- Sign In Button with Loading Animation -->
+                <button id="submit-btn" class="w-full bg-accent hover:bg-accent/90 text-white font-bold py-4 rounded-lg shadow-lg shadow-accent/20 transition-all flex items-center justify-center gap-2 text-lg relative overflow-hidden" type="submit">
+                    <span class="submit-text flex items-center gap-2">
+                        Sign In
+                        <span class="material-symbols-outlined">login</span>
+                    </span>
+                    <div class="loading-animation absolute inset-0 flex items-center justify-center bg-accent/90 hidden">
+                        <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-white"></div>
+                        <span class="ml-2 text-sm font-medium">Signing In...</span>
+                    </div>
+                </button>
+
+                <!-- Divider -->
+                <div class="relative flex items-center py-4">
+                    <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+                    <span class="flex-shrink mx-4 text-slate-400 text-xs font-medium uppercase tracking-widest">Or continue with</span>
+                    <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+                </div>
+
+                <!-- Social Sign In (Disabled for now) -->
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="flex items-center justify-center gap-2 px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" type="button" disabled>
+                        <img class="w-5 h-5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdJRmBBI8uNVwzZKjjje6pklEoqEvnR4_Hn1iZGjgcoCGfcGnXvk27KEJ9ZjlSGrkMoQFjO8UruakKoW8O0OqE3nxx_eooA4IZjSuFclRss4xrQDOiDnw9-iQqJrifUzKe7_bkAkfVvVja0e8k1-aeAnVwlH48y-nJyTD85RB_WHrAkLG_qsCgQYO-X6vY0TMLR4RdgtDq36VtzspG25x55nWDuK16YZDpG__Nif6eAzFYWRiIyywtQib35dLOOzSq-ePL6B4F4Gc" alt="Google"/>
+                        <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">Google</span>
+                    </button>
+                    <button class="flex items-center justify-center gap-2 px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" type="button" disabled>
+                        <svg class="w-5 h-5 text-[#0077b5]" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path>
+                        </svg>
+                        <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">LinkedIn</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Footer Link -->
+        <p class="mt-8 text-slate-600 dark:text-slate-400 font-medium">
+            Don't have an account? 
+            <a class="text-primary font-bold hover:underline ml-1" href="{% url 'signup_page' %}">Sign Up</a>
+        </p>
+    </div>
+
+    <script>
+        // Password visibility toggle
+        const togglePasswordBtn = document.getElementById('toggle-password');
+        const passwordInput = document.getElementById('id_password');
+        togglePasswordBtn.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            const icon = this.querySelector('span');
+            icon.textContent = type === 'password' ? 'visibility' : 'visibility_off';
+        });
+
+        // Form submission with AJAX and loading animation
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const formData = new FormData(form);
+            const submitBtn = document.getElementById('submit-btn');
+            const submitText = submitBtn.querySelector('.submit-text');
+            const loadingAnimation = submitBtn.querySelector('.loading-animation');
+            const errorDiv = document.getElementById('error-message');
+
+            // Show loading animation
+            submitBtn.disabled = true;
+            submitText.style.display = 'none';
+            loadingAnimation.style.display = 'flex';
+            errorDiv.classList.add('hidden');
+
+            try {
+                // Convert FormData to URLSearchParams for application/x-www-form-urlencoded format
+                // This is what Django's request.POST expects from regular form submissions
+                const formDataObj = {};
+                formData.forEach((value, key) => {
+                    formDataObj[key] = value;
+                });
+                
+                // Create URLSearchParams from the form data
+                const urlEncodedData = new URLSearchParams(formDataObj).toString();
+                
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    },
+                    body: urlEncodedData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Check user type and redirect accordingly
+                    if (result.user_type === "Employer" || result.user_type === "Admin") {
+                        window.location.href = '/admin-dashboard/';
+                    } else {
+                        window.location.href = '/dashboard/';
+                    }
+                } else {
+                    // Show error message
+                    errorDiv.textContent = result.error || 'Login failed. Please try again.';
+                    errorDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                // Network error
+                errorDiv.textContent = 'Network error. Please check your connection.';
+                errorDiv.classList.remove('hidden');
+            } finally {
+                // Hide loading animation
+                submitBtn.disabled = false;
+                submitText.style.display = 'flex';
+                loadingAnimation.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

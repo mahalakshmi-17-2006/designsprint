@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Employer Dashboard - MigrantJobs Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    primary: '#0F766E',      // Professional Teal
+                    'primary-light': '#14B8A6',
+                    dark: '#111827',
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                }
+            }
+        }
+    }
+</script>
+
+<style>
+    body {
+        font-family: 'Inter', system-ui, sans-serif;
+        background-color: #f8fafc;
+    }
+    
+    .card {
+        transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+    }
+    .card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.15);
+    }
+
+    .nav-link {
+        transition: all 0.2s ease;
+    }
+    .nav-link:hover {
+        background-color: #f1f5f9;
+        color: #0F766E;
+    }
+    .nav-link-active {
+        background-color: #0F766E;
+        color: white;
+    }
+
+    .table-row:hover {
+        background-color: #f8fafc;
+    }
+
+    .modal {
+        animation: modalEnter 0.3s ease-out forwards;
+    }
+    @keyframes modalEnter {
+        from { opacity: 0; transform: scale(0.96) translateY(20px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- CSRF Token -->
+<input type="hidden" id="csrf-token" value="{% csrf_token %}">
+
+<!-- Sidebar -->
+<aside id="sidebar" class="fixed left-0 top-0 h-full w-72 bg-white shadow-2xl border-r border-gray-100 z-50 lg:translate-x-0 transition-transform duration-300 -translate-x-full">
+    <div class="p-8 border-b">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 bg-teal-600 rounded-2xl flex items-center justify-center text-white text-3xl font-bold">MJ</div>
+            <div>
+                <span class="text-2xl font-semibold tracking-tight text-gray-900">MigrantJobs</span>
+                <p class="text-xs font-medium text-teal-600 tracking-widest">EMPLOYER PANEL</p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="mt-10 px-6 space-y-1.5">
+        <a href="{% url 'admin_dashboard' %}" class="nav-link nav-link-active flex items-center gap-3 px-5 py-3.5 text-sm font-semibold rounded-2xl">
+            <span class="material-icons">dashboard</span>
+            <span>Dashboard</span>
+        </a>
+        <a href="#" onclick="showJobModal()" class="nav-link flex items-center gap-3 px-5 py-3.5 text-sm font-semibold text-gray-700 rounded-2xl">
+            <span class="material-icons">add_circle_outline</span>
+            <span>Post New Job</span>
+        </a>
+        <a href="#" onclick="loadMyJobs()" class="nav-link flex items-center gap-3 px-5 py-3.5 text-sm font-semibold text-gray-700 rounded-2xl">
+            <span class="material-icons">work</span>
+            <span>My Jobs</span>
+        </a>
+        <a href="#" onclick="loadApplications()" class="nav-link flex items-center gap-3 px-5 py-3.5 text-sm font-semibold text-gray-700 rounded-2xl">
+            <span class="material-icons">assignment_turned_in</span>
+            <span>Applications</span>
+        </a>
+    </nav>
+</aside>
+
+<!-- Main Content -->
+<div class="lg:ml-72 min-h-screen">
+    <!-- Top Bar -->
+    <div class="bg-white border-b border-gray-100 px-8 py-6 flex items-center justify-between sticky top-0 z-40">
+        <div class="flex items-center gap-4">
+            <button onclick="toggleSidebar()" class="lg:hidden p-3 rounded-2xl hover:bg-gray-100">
+                <span class="material-icons text-2xl">menu</span>
+            </button>
+            <div>
+                <h1 class="text-2xl font-semibold text-gray-900">Employer Dashboard</h1>
+                <p class="text-sm text-gray-500">Manage jobs and applications efficiently</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <div class="text-right hidden sm:block">
+                <p class="font-medium text-gray-900">Welcome back</p>
+                <p class="text-xs text-gray-500">Your Company</p>
+            </div>
+            <div class="w-10 h-10 bg-teal-100 text-teal-700 rounded-2xl flex items-center justify-center font-semibold text-lg border border-teal-200">
+                CN
+            </div>
+        </div>
+    </div>
+
+    <div class="p-6 lg:p-10">
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-12">
+            <div class="bg-white rounded-3xl p-7 card border border-gray-100">
+                <div class="flex justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Total Jobs</p>
+                        <p class="text-4xl font-semibold text-gray-900 mt-3" id="stat-total-jobs">{{ stats.total_jobs|default:"0" }}</p>
+                    </div>
+                    <div class="p-4 bg-teal-50 rounded-2xl">
+                        <span class="material-icons text-teal-600 text-4xl">work</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-7 card border border-gray-100">
+                <div class="flex justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Active Jobs</p>
+                        <p class="text-4xl font-semibold text-gray-900 mt-3" id="stat-active-jobs">{{ stats.active_jobs|default:"0" }}</p>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded-2xl">
+                        <span class="material-icons text-green-600 text-4xl">check_circle</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-7 card border border-gray-100">
+                <div class="flex justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Applications</p>
+                        <p class="text-4xl font-semibold text-gray-900 mt-3" id="stat-applications">{{ stats.applications|default:"0" }}</p>
+                    </div>
+                    <div class="p-4 bg-blue-50 rounded-2xl">
+                        <span class="material-icons text-blue-600 text-4xl">assignment</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-7 card border border-gray-100">
+                <div class="flex justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Workers</p>
+                        <p class="text-4xl font-semibold text-gray-900 mt-3" id="stat-workers">{{ stats.workers|default:"0" }}</p>
+                    </div>
+                    <div class="p-4 bg-purple-50 rounded-2xl">
+                        <span class="material-icons text-purple-600 text-4xl">people</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex border-b border-gray-200 mb-8">
+            <button onclick="showTab('jobs')" id="tab-jobs-btn"
+                    class="tab-button px-10 py-4 font-semibold border-b-4 border-teal-600 text-teal-600 text-lg">
+                My Jobs
+            </button>
+            <button onclick="showTab('applications')" id="tab-applications-btn"
+                    class="tab-button px-10 py-4 font-semibold text-gray-500 hover:text-gray-700 text-lg">
+                Applications
+            </button>
+        </div>
+
+        <!-- Jobs Tab -->
+        <div id="jobs-tab">
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-8 py-6 border-b flex items-center justify-between bg-gray-50">
+                    <h2 class="text-xl font-semibold flex items-center gap-3">
+                        <span class="material-icons text-teal-600">work_outline</span>
+                        Your Job Postings
+                    </h2>
+                    <button onclick="showJobModal()" 
+                            class="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-2xl font-medium transition-all">
+                        <span class="material-icons">add</span>
+                        Post New Job
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-white">
+                            <tr class="border-b">
+                                <th class="px-8 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-widest">Job Title</th>
+                                <th class="px-8 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-widest">Location</th>
+                                <th class="px-8 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-widest">Salary</th>
+                                <th class="px-8 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-widest">Status</th>
+                                <th class="px-8 py-5 text-center text-xs font-semibold text-gray-500 uppercase tracking-widest">Applications</th>
+                                <th class="px-8 py-5 text-center text-xs font-semibold text-gray-500 uppercase tracking-widest">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100" id="jobs-table">
+                            {% for job in recent_jobs %}
+                            <tr class="table-row">
+                                <td class="px-8 py-6">
+                                    <div class="font-semibold text-gray-900">{{ job.title|truncatechars:45 }}</div>
+                                    <div class="text-sm text-gray-500">{{ job.company }}</div>
+                                </td>
+                                <td class="px-8 py-6 text-gray-600">{{ job.location|truncatechars:25 }}</td>
+                                <td class="px-8 py-6 text-gray-600">{{ job.get_salary_range }}</td>
+                                <td class="px-8 py-6">
+                                    <select onchange="updateJobStatus({{ job.id }}, this.value)" 
+                                            class="border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                        <option value="active" {% if job.status == 'active' %}selected{% endif %}>Active</option>
+                                        <option value="inactive" {% if job.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                                        <option value="closed" {% if job.status == 'closed' %}selected{% endif %}>Closed</option>
+                                    </select>
+                                </td>
+                                <td class="px-8 py-6 text-center">
+                                    <button onclick="viewJobApplications({{ job.id }})" 
+                                            class="text-teal-600 hover:text-teal-700 font-medium">
+                                        {{ job.applications.count }} Applications
+                                    </button>
+                                </td>
+                                <td class="px-8 py-6 text-center">
+                                    <button onclick="viewJobDetails({{ job.id }})" 
+                                            class="bg-teal-50 text-teal-700 hover:bg-teal-100 px-6 py-2.5 rounded-2xl text-sm font-medium">
+                                        View
+                                    </button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="px-8 py-24 text-center text-gray-500">
+                                    <span class="material-icons text-7xl text-gray-300 mb-4">work_off</span>
+                                    <p class="text-lg">No jobs posted yet</p>
+                                    <button onclick="showJobModal()" class="mt-6 text-teal-600 font-medium hover:underline">Post your first job →</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Applications Tab -->
+        <div id="applications-tab" class="hidden">
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-8 py-6 border-b bg-gray-50 flex flex-col md:flex-row gap-4 justify-between items-center">
+                    <h2 class="text-xl font-semibold flex items-center gap-3">
+                        <span class="material-icons text-blue-600">assignment</span>
+                        Job Applications
+                    </h2>
+                    <div class="flex gap-3">
+                        <select id="status-filter" onchange="filterApplications()" 
+                                class="border border-gray-300 rounded-2xl px-5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="interview">Interview</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <select id="job-filter" onchange="filterApplications()" 
+                                class="border border-gray-300 rounded-2xl px-5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option value="">All Jobs</option>
+                            {% for job in recent_jobs %}
+                            <option value="{{ job.id }}">{{ job.title|truncatechars:30 }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b bg-white">
+                                <th class="px-8 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-widest">Worker</th>
+                                <th class="px-8 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-widest">Job</th>
+                                <th class="px-8 py-5 text-left text-xs font-semibold text-gray-500 uppercase tracking-widest">Applied On</th>
+                                <th class="px-8 py-5 text-center text-xs font-semibold text-gray-500 uppercase tracking-widest">Status</th>
+                                <th class="px-8 py-5 text-center text-xs font-semibold text-gray-500 uppercase tracking-widest">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100" id="applications-table">
+                            {% for application in recent_applications %}
+                            <tr class="table-row" data-application-id="{{ application.id }}" data-status="{{ application.status }}" data-job-id="{{ application.job.id }}">
+                                <td class="px-8 py-6">
+                                    <div class="font-medium text-gray-900">{{ application.worker.profile.name|default:application.worker.username }}</div>
+                                    <div class="text-sm text-gray-500">{{ application.worker.email }}</div>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <div class="font-medium">{{ application.job.title }}</div>
+                                    <div class="text-xs text-gray-500">{{ application.job.location }}</div>
+                                </td>
+                                <td class="px-8 py-6 text-sm text-gray-600">{{ application.applied_at|date:"M d, Y" }}</td>
+                                <td class="px-8 py-6 text-center">
+                                    <span class="status-badge 
+                                        {% if application.status == 'approved' %}bg-green-100 text-green-700
+                                        {% elif application.status == 'interview' %}bg-blue-100 text-blue-700
+                                        {% elif application.status == 'rejected' %}bg-red-100 text-red-700
+                                        {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                                        {{ application.status|capfirst }}
+                                    </span>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <div class="flex flex-wrap gap-2 justify-center">
+                                        <button onclick="viewWorkerDetails({{ application.worker.id }})" 
+                                                class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 rounded-2xl text-sm font-medium">View</button>
+                                        <button onclick="updateStatus({{ application.id }}, 'approved')" 
+                                                class="px-5 py-2.5 bg-green-600 text-white hover:bg-green-700 rounded-2xl text-sm font-medium">Approve</button>
+                                        <button onclick="updateStatus({{ application.id }}, 'interview')" 
+                                                class="px-5 py-2.5 bg-blue-600 text-white hover:bg-blue-700 rounded-2xl text-sm font-medium">Interview</button>
+                                        <button onclick="updateStatus({{ application.id }}, 'rejected')" 
+                                                class="px-5 py-2.5 bg-red-600 text-white hover:bg-red-700 rounded-2xl text-sm font-medium">Reject</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="px-8 py-24 text-center text-gray-500">
+                                    <span class="material-icons text-7xl text-gray-300 mb-4">inbox</span>
+                                    <p class="text-lg">No applications received yet</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Post Job Modal -->
+<div id="job-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-[100] p-4 modal">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-hidden">
+        <div class="px-8 py-6 border-b flex items-center justify-between">
+            <h2 class="text-2xl font-semibold text-gray-900">Post New Job</h2>
+            <button onclick="closeJobModal()" class="text-gray-400 hover:text-gray-600">
+                <span class="material-icons text-3xl">close</span>
+            </button>
+        </div>
+        <form id="job-form" class="p-8 space-y-6 overflow-y-auto max-h-[calc(92vh-130px)]">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Job Title <span class="text-red-500">*</span></label>
+                    <input type="text" name="title" required class="w-full px-5 py-3.5 border border-gray-300 rounded-2xl focus:outline-none focus:border-teal-500 focus:ring-1">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Company <span class="text-red-500">*</span></label>
+                    <input type="text" name="company" required class="w-full px-5 py-3.5 border border-gray-300 rounded-2xl focus:outline-none focus:border-teal-500 focus:ring-1">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Location <span class="text-red-500">*</span></label>
+                    <input type="text" name="location" required class="w-full px-5 py-3.5 border border-gray-300 rounded-2xl focus:outline-none focus:border-teal-500 focus:ring-1">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Salary Min (₹)</label>
+                        <input type="number" name="salary_min" class="w-full px-5 py-3.5 border border-gray-300 rounded-2xl focus:outline-none focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Salary Max (₹)</label>
+                        <input type="number" name="salary_max" class="w-full px-5 py-3.5 border border-gray-300 rounded-2xl focus:outline-none focus:border-teal-500">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                <select name="category" class="w-full px-5 py-3.5 border border-gray-300 rounded-2xl focus:outline-none focus:border-teal-500">
+                    <option value="">Select Category</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Requirements</label>
+                <textarea name="requirements" rows="3" class="w-full px-5 py-3.5 border border-gray-300 rounded-2xl focus:outline-none focus:border-teal-500"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Job Description <span class="text-red-500">*</span></label>
+                <textarea name="description" required rows="5" class="w-full px-5 py-3.5 border border-gray-300 rounded-2xl focus:outline-none focus:border-teal-500"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-4 pt-4">
+                <button type="button" onclick="closeJobModal()" 
+                        class="px-8 py-3 text-gray-700 font-medium hover:bg-gray-100 rounded-2xl">Cancel</button>
+                <button type="submit" 
+                        class="px-10 py-3 bg-teal-600 text-white font-semibold rounded-2xl hover:bg-teal-700">Post Job</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Worker Details Modal -->
+<div id="worker-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-[100] p-4 modal">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-hidden">
+        <div class="px-8 py-6 border-b flex justify-between items-center">
+            <h2 class="text-2xl font-semibold text-gray-900">Worker Details</h2>
+            <button onclick="closeWorkerModal()" class="text-gray-400 hover:text-gray-600">
+                <span class="material-icons">close</span>
+            </button>
+        </div>
+        <div id="worker-details" class="p-8 overflow-y-auto max-h-[calc(90vh-140px)]">
+            <!-- Loaded dynamically -->
+        </div>
+        <div class="p-6 border-t flex justify-end">
+            <button onclick="closeWorkerModal()" 
+                    class="px-8 py-3 bg-gray-100 hover:bg-gray-200 rounded-2xl font-medium">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="hidden fixed bottom-6 right-6 z-50 flex items-center gap-3 px-6 py-4 rounded-3xl shadow-2xl text-white text-sm font-medium"></div>
+
+<script>
+// ==================== Your Original JavaScript (with minor improvements) ====================
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken') || document.querySelector('#csrf-token').value;
+
+function showTab(tab) {
+    if (tab === 'jobs') {
+        document.getElementById('jobs-tab').classList.remove('hidden');
+        document.getElementById('applications-tab').classList.add('hidden');
+        document.getElementById('tab-jobs-btn').classList.add('border-teal-600', 'text-teal-600');
+        document.getElementById('tab-applications-btn').classList.remove('border-teal-600', 'text-teal-600');
+    } else {
+        document.getElementById('jobs-tab').classList.add('hidden');
+        document.getElementById('applications-tab').classList.remove('hidden');
+        document.getElementById('tab-applications-btn').classList.add('border-teal-600', 'text-teal-600');
+        document.getElementById('tab-jobs-btn').classList.remove('border-teal-600', 'text-teal-600');
+    }
+}
+
+async function updateStatus(applicationId, status) {
+    const formData = new FormData();
+    formData.append('status', status);
+    
+    try {
+        const response = await fetch(`/api/update-application/${applicationId}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken },
+            body: formData
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast(`Status updated to ${status}`, 'success');
+            setTimeout(() => location.reload(), 1200);
+        } else {
+            showToast(result.error || 'Failed to update', 'error');
+        }
+    } catch (error) {
+        showToast('Network error', 'error');
+    }
+}
+
+async function updateJobStatus(jobId, status) {
+    const formData = new FormData();
+    formData.append('status', status);
+    
+    try {
+        const response = await fetch(`/api/update-job-status/${jobId}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken },
+            body: formData
+        });
+        const result = await response.json();
+        if (result.success) {
+            showToast(`Job status updated to ${status}`, 'success');
+        } else {
+            showToast(result.error || 'Failed', 'error');
+        }
+    } catch (error) {
+        showToast('Network error', 'error');
+    }
+}
+
+async function viewWorkerDetails(workerId) {
+    const modal = document.getElementById('worker-modal');
+    const detailsDiv = document.getElementById('worker-details');
+    
+    modal.classList.remove('hidden');
+    detailsDiv.innerHTML = `
+        <div class="text-center py-12">
+            <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-teal-600 mx-auto"></div>
+            <p class="mt-4 text-gray-500">Loading profile...</p>
+        </div>
+    `;
+
+    try {
+        const response = await fetch(`/api/worker-details/${workerId}/`, {
+            headers: { 'X-CSRFToken': csrftoken }
+        });
+        const data = await response.json();
+
+        if (data.success) {
+            const w = data.worker;
+            detailsDiv.innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-20 h-20 bg-teal-100 rounded-3xl flex items-center justify-center">
+                            <span class="material-icons text-5xl text-teal-600">person</span>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-semibold">${escapeHtml(w.name || w.username)}</h3>
+                            <p class="text-gray-500">@${escapeHtml(w.username)}</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-6 text-sm">
+                        <div><span class="text-gray-500">Age:</span> ${w.age || '—'}</div>
+                        <div><span class="text-gray-500">Email:</span> ${escapeHtml(w.email)}</div>
+                        <div><span class="text-gray-500">Phone:</span> ${w.phone_number || '—'}</div>
+                        <div><span class="text-gray-500">Experience:</span> ${w.experience_years || 0} years</div>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm mb-2">Address</p>
+                        <p class="text-gray-800">${w.address || 'Not provided'}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm mb-2">Skills</p>
+                        <div class="flex flex-wrap gap-2">
+                            ${w.skills ? w.skills.split(',').map(s => 
+                                `<span class="px-4 py-1 bg-gray-100 text-gray-700 rounded-3xl text-xs">${escapeHtml(s.trim())}</span>`
+                            ).join('') : '<span class="text-gray-400">No skills listed</span>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            detailsDiv.innerHTML = `<p class="text-red-500 text-center py-8">${data.error || 'Failed to load'}</p>`;
+        }
+    } catch (e) {
+        detailsDiv.innerHTML = `<p class="text-red-500 text-center py-8">Network error</p>`;
+    }
+}
+
+function viewJobApplications(jobId) {
+    const jobFilter = document.getElementById('job-filter');
+    if (jobFilter) jobFilter.value = jobId;
+    filterApplications();
+    showTab('applications');
+}
+
+function filterApplications() {
+    const statusFilter = document.getElementById('status-filter').value;
+    const jobFilter = document.getElementById('job-filter').value;
+    const rows = document.querySelectorAll('#applications-table tr');
+
+    rows.forEach(row => {
+        if (!row.querySelector('td')) return;
+        const status = row.getAttribute('data-status');
+        const jobId = row.getAttribute('data-job-id');
+        let show = true;
+
+        if (statusFilter && status !== statusFilter) show = false;
+        if (jobFilter && jobId !== jobFilter) show = false;
+
+        row.style.display = show ? '' : 'none';
+    });
+}
+
+function viewJobDetails(jobId) {
+    window.location.href = `/job/${jobId}/`;
+}
+
+function loadMyJobs() { showTab('jobs'); }
+function loadApplications() { showTab('applications'); }
+
+document.getElementById('job-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const params = new URLSearchParams(formData);
+    params.append('csrfmiddlewaretoken', csrftoken);
+
+    try {
+        const response = await fetch('/api/create-job/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrftoken
+            },
+            body: params
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            showToast('Job posted successfully!', 'success');
+            closeJobModal();
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showToast(result.error || 'Failed to post job', 'error');
+        }
+    } catch (error) {
+        showToast('Network error. Please try again.', 'error');
+    }
+});
+
+function showJobModal() {
+    document.getElementById('job-modal').classList.remove('hidden');
+    document.getElementById('job-modal').classList.add('flex');
+}
+
+function closeJobModal() {
+    const modal = document.getElementById('job-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+function closeWorkerModal() {
+    document.getElementById('worker-modal').classList.add('hidden');
+}
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('-translate-x-full');
+}
+
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    const bg = type === 'success' ? 'bg-emerald-600' : 'bg-red-600';
+    const icon = type === 'success' ? 'check_circle' : 'error';
+
+    toast.innerHTML = `
+        <span class="material-icons">${icon}</span>
+        <span>${escapeHtml(message)}</span>
+    `;
+    toast.className = `hidden fixed bottom-6 right-6 z-50 flex items-center gap-3 px-6 py-4 rounded-3xl shadow-2xl text-white text-sm font-medium ${bg}`;
+    toast.classList.remove('hidden');
+
+    setTimeout(() => toast.classList.add('hidden'), 4000);
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    showTab('jobs');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MigrantJobs Hub - Empower Your Future</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#007f80",
+                        "secondary": "#FF8C00",
+                        "accent-beige": "#F5F5DC",
+                        "background-light": "#f5f8f8",
+                        "background-dark": "#0f2323",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100">
+<!-- Sticky Header -->
+<header class="sticky top-0 z-50 w-full bg-white/95 dark:bg-background-dark/95 backdrop-blur-md border-b border-primary/10 shadow-sm">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between items-center h-20">
+<!-- Logo -->
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-3xl">handshake</span>
+<h1 class="text-primary text-xl font-800 tracking-tight">MigrantJobs Hub</h1>
+</div>
+<!-- Desktop Navigation -->
+<nav class="hidden lg:flex items-center gap-6">
+<a class="text-slate-700 dark:text-slate-200 hover:text-primary font-medium text-sm transition-colors" href="#">Home</a>
+<a class="text-slate-700 dark:text-slate-200 hover:text-primary font-medium text-sm transition-colors" href="#">Find Jobs</a>
+<a class="text-slate-700 dark:text-slate-200 hover:text-primary font-medium text-sm transition-colors" href="#">Post Job</a>
+<a class="text-slate-700 dark:text-slate-200 hover:text-primary font-medium text-sm transition-colors" href="#">For Employers</a>
+<a class="text-slate-700 dark:text-slate-200 hover:text-primary font-medium text-sm transition-colors" href="#">About</a>
+</nav>
+<!-- Search & Actions -->
+<div class="flex items-center gap-4">
+<div class="hidden md:flex items-center bg-primary/5 dark:bg-white/5 border border-primary/20 rounded-lg px-3 py-1.5">
+<span class="material-symbols-outlined text-primary/60 text-xl">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm w-40 lg:w-64 placeholder:text-primary/40" placeholder="Search jobs..." type="text"/>
+</div>
+<button class="bg-secondary hover:bg-orange-600 text-white px-5 py-2.5 rounded-lg font-bold text-sm transition-all shadow-lg shadow-secondary/20">
+                        <a href="{% url 'signup_page' %}">signup</a>
+                    </button>
+</div>
+</div>
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative overflow-hidden bg-primary dark:bg-background-dark py-20 lg:py-32">
+<div class="absolute inset-0 opacity-20">
+<div class="absolute inset-0 bg-gradient-to-r from-primary to-transparent z-10"></div>
+<img class="w-full h-full object-cover" data-alt="Diverse group of international professional workers smiling together" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAG_PE506U-EmCR8z0AStQx-_j6v7Jx0Rds5vY5GQ0CVsCnWyLkCyI464m7pM9gWeFX6Re146RGvGzUHbDih0uFh0cAdqI8t1LV3u5jZR0H6bq47SO3aROM0_IHBH-lUWztzvAo0gaGl41N3rw8-9hXhlhOROjEurpJs0CnzMqorZt_4x-grK3gtDjO7NoobLJ9Rsz1_bDXQlzKA7KKSXLc-93EJuET1TUt0LV8hYbakvfPWu840kPQHsU_5PXK0qi8O3asuro1N94"/>
+</div>
+<div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="max-w-3xl">
+<h2 class="text-4xl md:text-6xl font-800 text-white leading-tight mb-6">
+                        Empower Your Future: <br/><span class="text-secondary">Find Secure Jobs Anywhere</span>
+</h2>
+<p class="text-lg md:text-xl text-white/90 mb-10 leading-relaxed">
+                        Connecting migrant workers to verified opportunities in India and abroad – safe, fast, multilingual support. Your journey to a better career starts here.
+                    </p>
+<div class="flex flex-wrap gap-4">
+<button class="bg-secondary hover:bg-orange-600 text-white px-8 py-4 rounded-full font-bold text-lg transition-transform hover:scale-105 shadow-xl shadow-secondary/30">
+                            Start Job Search
+                        </button>
+<button class="border-2 border-white/40 hover:border-white text-white px-8 py-4 rounded-full font-bold text-lg transition-all backdrop-blur-sm">
+                            Post a Job
+                        </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Features Section -->
+<section class="py-20 bg-accent-beige/30 dark:bg-background-dark/50">
+<div class="max-w-7xl mx-auto px-4">
+<div class="grid md:grid-cols-3 gap-8">
+<!-- Feature 1 -->
+<div class="bg-white dark:bg-background-dark p-8 rounded-2xl shadow-sm border border-primary/5 text-center">
+<div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+<span class="material-symbols-outlined text-primary text-4xl">shield_person</span>
+</div>
+<h3 class="text-xl font-bold mb-3">Verified Employers</h3>
+<p class="text-slate-600 dark:text-slate-400">Every single job posting is rigorously vetted for your safety and security.</p>
+</div>
+<!-- Feature 2 -->
+<div class="bg-white dark:bg-background-dark p-8 rounded-2xl shadow-sm border border-primary/5 text-center">
+<div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+<span class="material-symbols-outlined text-primary text-4xl">public</span>
+</div>
+<h3 class="text-xl font-bold mb-3">Multi-Language</h3>
+<p class="text-slate-600 dark:text-slate-400">Navigate the platform and get support in your native language effortlessly.</p>
+</div>
+<!-- Feature 3 -->
+<div class="bg-white dark:bg-background-dark p-8 rounded-2xl shadow-sm border border-primary/5 text-center">
+<div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+<span class="material-symbols-outlined text-primary text-4xl">notifications_active</span>
+</div>
+<h3 class="text-xl font-bold mb-3">Real-Time Alerts</h3>
+<p class="text-slate-600 dark:text-slate-400">Get instant WhatsApp and SMS notifications for jobs that match your profile.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Job Categories Carousel -->
+<section class="py-20">
+<div class="max-w-7xl mx-auto px-4">
+<div class="flex justify-between items-end mb-10">
+<div>
+<h2 class="text-3xl font-800 text-primary">Explore Job Categories</h2>
+<p class="text-slate-600 dark:text-slate-400 mt-2">Find opportunities across diverse industries</p>
+</div>
+<div class="flex gap-2">
+<button class="w-10 h-10 rounded-full border border-primary/20 flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-10 h-10 rounded-full border border-primary/20 flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+<div class="flex gap-6 overflow-x-auto hide-scrollbar pb-8">
+<!-- Category Card 1 -->
+<div class="min-w-[240px] group cursor-pointer">
+<div class="h-48 rounded-xl overflow-hidden mb-4 relative">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="Construction site workers in safety gear" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwnL9OEmXHjT_p57iKgnaU2xmZH82fXvlncYEH8UkCV0mZxbodW0i_rfAgM9B-13LdLq7Uyl05SEe6i7PowQi1eDb1TE0ZIG3HQ9ItA5O3X5ZKsOzDdHa6BSCKq3hII1OjRz6_VdIPYCtaoSZfP0o2miwZqBRaPQ1fWlmbEkrq1nUSo3TcqL5r0UxafbOR3xvJNRuOYFUfztQsd_7H7ZJztZdRF3NiYiwk434KSVlOAfbOMPJSLeGMwWaNO81xPKa4FKcvyBfrBrQ"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
+</div>
+<h4 class="text-lg font-bold group-hover:text-primary transition-colors">Construction</h4>
+<p class="text-sm text-slate-500">1,240+ Active Jobs</p>
+</div>
+<!-- Category Card 2 -->
+<div class="min-w-[240px] group cursor-pointer">
+<div class="h-48 rounded-xl overflow-hidden mb-4 relative">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="Luxury hotel lobby and hospitality staff" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDsjwi79K3ipX4ZVJCdvFNahaUzH9J2br_oHKmrZwK4N_CcKVRPQpVQyRIC0fbZt5flxq8dSQAUlyJB8oxB-RdvW7S-l6buHDFzgL9Xgpx3ryVLAikLON6TunAmHVJotpKvjgedMpd7RqfBOLdMNTYjimr7S2-OHj47_WzKPtc6NWD31yJz7_gUdA8lxWRHax093TnYLOAzy8fDE6yh7th5voj9oH2fxSBQCryAr75vDOzcFJ2S_RjBUT-CnCg6uhqL9lfduQvZSCc"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
+</div>
+<h4 class="text-lg font-bold group-hover:text-primary transition-colors">Hospitality</h4>
+<p class="text-sm text-slate-500">850+ Active Jobs</p>
+</div>
+<!-- Category Card 3 -->
+<div class="min-w-[240px] group cursor-pointer">
+<div class="h-48 rounded-xl overflow-hidden mb-4 relative">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="People working on laptops in a modern office" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD63XC1QSPViOEefDboRZphSiHv3A7stomLvIdy5qwRj-4XgV1qtl6fQWczolzGFWMuAC9YUDU9it4yJJIE5wduiRC3pWa3Rfazy5oboFUtzfPOFB8-rubg4OoLkr0Uc5xqEaXl6MjwJth2DK6PgaWsMrp3yedcrHcoJzfci7uWFTAfMVgyV5Pm7Xqx-0aRRYRuuX6nxB4IeatHnV7RnMCRo9D1PpfyYNs0gjcnzwwIAV3c2yqBO_29kKVOwfbc4L4C9cm2egdXsS4"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
+</div>
+<h4 class="text-lg font-bold group-hover:text-primary transition-colors">IT/Tech</h4>
+<p class="text-sm text-slate-500">420+ Active Jobs</p>
+</div>
+<!-- Category Card 4 -->
+<div class="min-w-[240px] group cursor-pointer">
+<div class="h-48 rounded-xl overflow-hidden mb-4 relative">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="Professional domestic service cleaning staff" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZHt_3_DWanoErpiZ4kCszFl803bXD__mmTnmy6bz3tKfofUoOC1TwHo7iaaK4odSlcRawunkeZGqlKQIFlfZv7EGHPvKUtR4wesV6k1eK7Ae974Oj5TEn-SgubCo8gJW5qWQXXGMHdRzaNO_LeV0pkNYnIq3t7WT7aEacrhizc-tLcZsFGyBso_v8ToNp-976NbJycfxXPR5mXk37Pou3RGub5j_kM14tXyUxfK-K-9h0vzwDAdomM7AMU3hsnq8sLsDRgPdeT_A"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
+</div>
+<h4 class="text-lg font-bold group-hover:text-primary transition-colors">Domestic Help</h4>
+<p class="text-sm text-slate-500">2,100+ Active Jobs</p>
+</div>
+<!-- Category Card 5 -->
+<div class="min-w-[240px] group cursor-pointer">
+<div class="h-48 rounded-xl overflow-hidden mb-4 relative">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="Green agriculture fields with farmers" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_s7hOOEshgtbaGh9ltmLssc3oqMVQDVOIPBTGJWR3xZ409V7QBiOeJuaUf0bAjnoqBLYzrDZE16Bd6pLsYVD0UM3i2jbJJeD-1VffwqUa-yoAWSXXxcmvWmsYaIWgkRbh30Ou1mxqI1qb9VVPpHetGrLK4yRQFyEqqJxIX9Mnm1RJv5LsTwv-dTpra1rEWZznwgDkzrfz-AxkF4qM8xgYYO-FZsx1lvfNgmtXvKJEaompEIyDTajsXVj7IgQ72s6WuW9Mr78GLuU"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
+</div>
+<h4 class="text-lg font-bold group-hover:text-primary transition-colors">Agriculture</h4>
+<p class="text-sm text-slate-500">670+ Active Jobs</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Testimonials -->
+<section class="py-20 bg-primary/5 dark:bg-background-dark/80">
+<div class="max-w-4xl mx-auto px-4 text-center">
+<h2 class="text-3xl font-800 text-primary mb-16 italic">"Real Stories, Real Success"</h2>
+<div class="relative bg-white dark:bg-background-dark p-10 rounded-3xl shadow-xl border border-primary/10">
+<span class="material-symbols-outlined text-secondary text-6xl absolute -top-8 left-1/2 -translate-x-1/2 bg-white dark:bg-background-dark rounded-full px-2">format_quote</span>
+<div class="flex justify-center gap-1 mb-6">
+<span class="material-symbols-outlined text-secondary fill-1">star</span>
+<span class="material-symbols-outlined text-secondary fill-1">star</span>
+<span class="material-symbols-outlined text-secondary fill-1">star</span>
+<span class="material-symbols-outlined text-secondary fill-1">star</span>
+<span class="material-symbols-outlined text-secondary fill-1">star</span>
+</div>
+<blockquote class="text-2xl font-medium text-slate-800 dark:text-slate-100 mb-8 leading-relaxed">
+                        "Found my dream job in Dubai within a week! The process was transparent and the multilingual support helped me understand every clause of my contract."
+                    </blockquote>
+<div class="flex items-center justify-center gap-4">
+<div class="w-14 h-14 rounded-full border-2 border-primary overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Headshot of a smiling young professional man" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLba1TkX45wewcDNB2yfUFn3cIloOdfXDae9dhnqsZz31PI_Ww0jQ5Juh6LExdyfODaeNPGpSKoD1TfDP7mGjjDQQvQlLiUXcrABWr_9HzCPqX6_fOog3l6Z16Yg9fT63R4HoLPi3I0RxFqRHuvC8gZXrJRUN5_7rGic7XD9JrdLd8owHH1nVUDZSt5dFYbvHa0PY4Tq8qtAqHj6KRUwuGtWIS0nJqx92MEuIH6sf3gJsH2UWsSZdAuoqDk6k9-Nx-4ui7XQvrhk4"/>
+</div>
+<div class="text-left">
+<cite class="not-italic font-bold text-slate-900 dark:text-slate-100 block">Raj from Tamil Nadu</cite>
+<span class="text-slate-500 text-sm">Logistics Supervisor, Dubai</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-primary dark:bg-background-dark text-white pt-20 pb-10 border-t border-white/10">
+<div class="max-w-7xl mx-auto px-4">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+<!-- Brand -->
+<div>
+<div class="flex items-center gap-2 mb-6">
+<span class="material-symbols-outlined text-secondary text-3xl">handshake</span>
+<h2 class="text-xl font-800 tracking-tight">MigrantJobs Hub</h2>
+</div>
+<p class="text-white/70 leading-relaxed mb-6">
+                        The world's most trusted job portal for migrant workers. We ensure safety, transparency, and dignity in every placement.
+                    </p>
+<div class="flex gap-4">
+<a class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-secondary transition-colors" href="#">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path></svg>
+</a>
+<a class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-green-500 transition-colors" href="#">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.417-.003 6.557-5.338 11.892-11.893 11.892-1.997-.001-3.951-.5-5.688-1.448l-6.305 1.652zm6.599-3.835c1.78.943 3.128 1.448 5.231 1.449 5.456 0 9.903-4.445 9.903-9.899 0-2.642-1.031-5.123-2.903-6.996s-4.354-2.904-6.998-2.905c-5.46 0-9.903 4.446-9.903 9.902 0 2.039.529 3.518 1.482 5.156l-.992 3.616 3.711-.973zm10.177-12.738c-.285-.311-.608-.314-.873-.328l-.426-.008c-.235 0-.617.088-.941.441-.324.353-1.234 1.205-1.234 2.939 0 1.734 1.264 3.409 1.441 3.645.176.235 2.487 3.789 6.025 5.325.843.366 1.5.583 2.013.744.846.269 1.617.231 2.227.14.68-.101 2.087-.852 2.381-1.675.294-.823.294-1.529.206-1.676-.088-.147-.324-.235-.647-.397s-1.911-.941-2.205-1.047-.5-.159-.706.147-.823 1.029-1.006 1.235-.383.235-.706.074c-.324-.162-1.368-.504-2.603-1.606-.96-.856-1.607-1.912-1.794-2.235s-.02-.5-.181-.662c-.147-.144-.324-.382-.485-.573-.162-.191-.215-.324-.324-.544-.11-.22-.055-.412-.026-.573s.294-1.294.294-1.294z"></path></svg>
+</a>
+</div>
+</div>
+<!-- Links -->
+<div>
+<h3 class="text-lg font-bold mb-6">Quick Links</h3>
+<ul class="space-y-4 text-white/70">
+<li><a class="hover:text-secondary transition-colors" href="#">Privacy Policy</a></li>
+<li><a class="hover:text-secondary transition-colors" href="#">Terms of Service</a></li>
+<li><a class="hover:text-secondary transition-colors" href="#">Employer Portal</a></li>
+<li><a class="hover:text-secondary transition-colors" href="#">Contact Support</a></li>
+</ul>
+</div>
+<!-- Support -->
+<div>
+<h3 class="text-lg font-bold mb-6">Language Support</h3>
+<p class="text-white/70 mb-4">Dedicated helpdesk available in:</p>
+<div class="flex flex-wrap gap-2">
+<span class="px-3 py-1 bg-white/10 rounded-full text-xs">Tamil</span>
+<span class="px-3 py-1 bg-white/10 rounded-full text-xs">Hindi</span>
+<span class="px-3 py-1 bg-white/10 rounded-full text-xs">English</span>
+<span class="px-3 py-1 bg-white/10 rounded-full text-xs">Arabic</span>
+<span class="px-3 py-1 bg-white/10 rounded-full text-xs">Bengali</span>
+</div>
+</div>
+<!-- Newsletter -->
+<div>
+<h3 class="text-lg font-bold mb-6">Stay Updated</h3>
+<div class="flex flex-col gap-4">
+<input class="bg-white/10 border-white/20 rounded-lg px-4 py-2 focus:ring-secondary focus:border-secondary text-sm" placeholder="Email Address" type="email"/>
+<button class="bg-secondary hover:bg-orange-600 text-white py-2 rounded-lg font-bold transition-all">Subscribe</button>
+</div>
+</div>
+</div>
+<div class="flex flex-col md:flex-row justify-between items-center pt-10 border-t border-white/10">
+<p class="text-white/50 text-sm mb-6 md:mb-0">© 2024 MigrantJobs Hub. All rights reserved.</p>
+<div class="flex gap-8">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-green-400">verified_user</span>
+<span class="text-xs uppercase tracking-widest text-white/60">Secure Payments</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-green-400">support_agent</span>
+<span class="text-xs uppercase tracking-widest text-white/60">24/7 Support</span>
+</div>
+</div>
+</div>
+</div>
+</footer>
+</body></html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#008080",
+                        "accent": "#FF8C00",
+                        "background-light": "#F5F5DC",
+                        "background-dark": "#0f2323",
+                    },
+                    fontFamily: { "display": ["Inter", "sans-serif"] },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    <title>Sign Up | MigrantJobs Hub</title>
+    <style>
+        .tab-slide {
+            transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+        }
+        .form-section {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .form-section.hidden-form {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+            transform: translateY(8px);
+        }
+        .form-section.visible-form {
+            opacity: 1;
+            pointer-events: auto;
+            position: relative;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display min-h-screen flex items-center justify-center p-4 md:p-8">
+    <div class="max-w-[1100px] w-full bg-white dark:bg-slate-900 rounded-xl shadow-2xl overflow-hidden flex flex-col md:flex-row min-h-[700px]">
+
+        <!-- ── Left Side Hero ─────────────────────────────────────────── -->
+        <div class="hidden md:flex md:w-1/2 bg-primary relative p-12 flex-col justify-between text-white overflow-hidden">
+            <div class="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
+            <div class="relative z-10">
+                <div class="flex items-center gap-3 mb-12">
+                    <div class="size-10 bg-white rounded-lg flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-3xl">hub</span>
+                    </div>
+                    <h1 class="text-2xl font-black tracking-tight">MigrantJobs Hub</h1>
+                </div>
+
+                <!-- Dynamic hero text – changes with tab -->
+                <div class="space-y-6">
+                    <h2 id="hero-title" class="text-4xl font-bold leading-tight">Empowering Global Talent.</h2>
+                    <p id="hero-subtitle" class="text-lg text-slate-100/80 max-w-sm">Connect with leading employers and start your professional journey across borders with ease and security.</p>
+                </div>
+            </div>
+            <div class="relative z-10">
+                <div class="flex -space-x-3 mb-4">
+                    <div class="size-10 rounded-full border-2 border-primary bg-slate-200 bg-cover" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB-X_fD6b7Xu7hHLzOzcWxVbHiPZ5Vmpa33jXhUnFT7sE-068sLvc8U4CZBaHEBU3Ajv_8WAoTYUzdgjgbgXFpd05v4dz8QS3peg7jkoYTJKw0RWVM7eCR9GV4Ddo14tI7OUh5Swn0ld6G6RvCc4Aqx_YLr9jvMTd7ci7fmVi7SGB99qJhZ6doBKoTL9tp3si0xyrWM4YIMXlvdi8PoYNdLwBpYi5KXxGa5_MraD_ilC687JKIJeidvCNC7FYZspKoC77yDyc0mcwY')"></div>
+                    <div class="size-10 rounded-full border-2 border-primary bg-slate-200 bg-cover" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBTlf8JckBEB3knwM60blTR_iy6fbE2G80IAYMfiHm6Gtf352Mo6V-yods6JWRXTNb8RHiZFqfrAlXf1bOi2YVmukdkF8dZ1DLyZvhToQXdFYUCVIoo8TXRKRrZCTrQL7mf6bIVEKIXBVs6DbSZ2X2gK8pg16iElGV1xfFRCi7xf77_YGO9EiVk4dI0URawIkhA6jwdG0mxPQm-m6C_0PV0hsRNgQz2q-txAGiNJwcAJZdFAJ4WpZ-WsQ6eJ9TQm4lGFGGTW7Qb4Lw')"></div>
+                    <div class="size-10 rounded-full border-2 border-primary bg-slate-200 bg-cover" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAIF7FqHVsJYK7E3DI7DZbECJGpiHWJEP7d3FLFAjAXjhPzTFyZAGnXxzkai9-j3kmdGcF9mewkd79YM3uhh6NlZijwG8OPPMVTRIa1VBXREwhI0e3cnF54OSsdpUhqsVQ7zATTzyNzhIisk6ais_6di3-Z9omum9tWFvv0yWs05Vez7YCX1gu_PorVQDitTzFVlAIX7iw_iFXWoQXq9qmuzwTdMItVpe7lWsofnA9IaTPhYUVpqwkLpBpjKjvMxwYEhCfST6IC_L0')"></div>
+                    <div class="size-10 rounded-full border-2 border-primary bg-slate-400 flex items-center justify-center text-xs font-bold">+2k</div>
+                </div>
+                <p id="hero-quote" class="text-sm font-medium italic text-slate-100/90">"The best platform for finding skilled international labor."</p>
+            </div>
+            <div class="absolute -bottom-24 -left-24 size-64 bg-accent/20 rounded-full blur-3xl"></div>
+        </div>
+
+        <!-- ── Right Side – Forms ──────────────────────────────────────── -->
+        <div class="flex-1 p-8 md:p-12 lg:p-14 flex flex-col justify-center overflow-y-auto">
+            <!-- Mobile Logo -->
+            <div class="mb-6 md:hidden flex justify-center">
+                <div class="flex items-center gap-2 text-primary">
+                    <span class="material-symbols-outlined text-3xl">hub</span>
+                    <span class="text-xl font-black tracking-tight">MigrantJobs Hub</span>
+                </div>
+            </div>
+
+            <!-- ── User Type Toggle ──────────────────────────────────── -->
+            <div class="mb-8">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3 text-center">I am a…</p>
+                <div class="relative flex bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
+                    <!-- Sliding pill -->
+                    <div id="tab-indicator"
+                         class="tab-slide absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] bg-white dark:bg-slate-700 rounded-[10px] shadow-md z-0">
+                    </div>
+                    <button id="tab-worker"
+                            onclick="switchTab('worker')"
+                            class="relative z-10 flex-1 flex items-center justify-center gap-2 py-3 rounded-[10px] text-sm font-semibold transition-colors text-primary">
+                        <span class="material-symbols-outlined text-lg">badge</span>
+                        Migrant Worker
+                    </button>
+                    <button id="tab-employer"
+                            onclick="switchTab('employer')"
+                            class="relative z-10 flex-1 flex items-center justify-center gap-2 py-3 rounded-[10px] text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400">
+                        <span class="material-symbols-outlined text-lg">business</span>
+                        Business / Employer
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Shared heading ──────────────────────────────────────── -->
+            <div class="text-center md:text-left mb-6">
+                <h2 id="form-title" class="text-3xl font-black text-slate-900 dark:text-slate-100 mb-1">Join MigrantJobs Hub</h2>
+                <p id="form-subtitle" class="text-slate-500 dark:text-slate-400 text-sm">Start your journey with us today</p>
+            </div>
+
+            <!-- ── Shared error box ────────────────────────────────────── -->
+            <div id="error-message" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm p-3 rounded-lg mb-4"></div>
+
+            <!-- ═══════════════════════════════════════════════════════════
+                 WORKER FORM
+            ═══════════════════════════════════════════════════════════ -->
+            <div id="worker-form-section" class="form-section visible-form">
+                <form id="worker-form" class="space-y-4" method="POST" action="{% url 'api_signup' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_type" value="worker">
+
+                    <!-- Full Name -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Full Name</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">person</span>
+                            <input name="name" type="text" placeholder="John Doe" required maxlength="255"
+                                   class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                        </div>
+                    </div>
+
+                    <!-- Age + Phone (2-col) -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Age</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">cake</span>
+                                <input name="age" type="number" placeholder="25" min="18" max="100" required
+                                       class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Phone</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">call</span>
+                                <input name="phone_number" type="tel" placeholder="+91..."
+                                       class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email Address</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">mail</span>
+                            <input name="email" type="email" placeholder="example@email.com" required
+                                   class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                        </div>
+                    </div>
+
+                    <!-- Username + Password (2-col) -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Username</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">account_circle</span>
+                                <input name="username" type="text" placeholder="johndoe123" required
+                                       class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">lock</span>
+                                <input id="worker-password" name="password" type="password" placeholder="••••••••" required
+                                       class="w-full pl-10 pr-10 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                                <button type="button" onclick="togglePwd('worker-password', this)"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                    <span class="material-symbols-outlined text-lg">visibility</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Address -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Address</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-4 text-slate-400 text-lg">location_on</span>
+                            <textarea name="address" rows="2" placeholder="Enter your full address..."
+                                      class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100 resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Terms -->
+                    <div class="flex items-start gap-3 py-1">
+                        <input type="checkbox" name="terms" id="worker-terms" required
+                               class="mt-1 size-4 rounded border-slate-300 text-accent focus:ring-accent"/>
+                        <label for="worker-terms" class="text-sm text-slate-600 dark:text-slate-400 leading-snug">
+                            I agree to the <a href="#" class="text-primary font-semibold hover:underline">Terms of Service</a> and <a href="#" class="text-primary font-semibold hover:underline">Privacy Policy</a>.
+                        </label>
+                    </div>
+
+                    <button type="submit"
+                            class="submit-btn w-full py-4 bg-accent hover:bg-orange-600 text-white font-bold rounded-lg shadow-lg shadow-accent/20 transition-all active:scale-[0.98]">
+                        <span class="submit-text">Create Worker Account</span>
+                        <span class="loading-text hidden">Creating Account…</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════
+                 EMPLOYER FORM
+            ═══════════════════════════════════════════════════════════ -->
+            <div id="employer-form-section" class="form-section hidden-form">
+                <form id="employer-form" class="space-y-4" method="POST" action="{% url 'api_employer_signup' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_type" value="employer">
+
+                    <!-- Company Name + Industry (2-col) -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Company Name <span class="text-red-400">*</span></label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">business</span>
+                                <input name="company_name" type="text" placeholder="Acme Ltd." required maxlength="255"
+                                       class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Industry</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">category</span>
+                                <select name="industry"
+                                        class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100 appearance-none">
+                                    <option value="">Select…</option>
+                                    <option>Construction</option>
+                                    <option>Hospitality</option>
+                                    <option>Manufacturing</option>
+                                    <option>Healthcare</option>
+                                    <option>IT / Technology</option>
+                                    <option>Retail</option>
+                                    <option>Agriculture</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Person -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Contact Person Name <span class="text-red-400">*</span></label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">person</span>
+                            <input name="contact_name" type="text" placeholder="Jane Smith" required maxlength="255"
+                                   class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                        </div>
+                    </div>
+
+                    <!-- Email + Phone -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Business Email <span class="text-red-400">*</span></label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">mail</span>
+                                <input name="email" type="email" placeholder="hr@company.com" required
+                                       class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Phone Number</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">call</span>
+                                <input name="phone_number" type="tel" placeholder="+91..."
+                                       class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Username + Password -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Username <span class="text-red-400">*</span></label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">account_circle</span>
+                                <input name="username" type="text" placeholder="acme_hr" required
+                                       class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password <span class="text-red-400">*</span></label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">lock</span>
+                                <input id="employer-password" name="password" type="password" placeholder="••••••••" required
+                                       class="w-full pl-10 pr-10 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                                <button type="button" onclick="togglePwd('employer-password', this)"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                    <span class="material-symbols-outlined text-lg">visibility</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Registration Number (optional) -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                            Company Registration / GST No.
+                            <span class="text-slate-400 font-normal">(optional)</span>
+                        </label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">numbers</span>
+                            <input name="registration_number" type="text" placeholder="e.g. 27AAPFU0939F1ZV"
+                                   class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100"/>
+                        </div>
+                    </div>
+
+                    <!-- Address -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Business Address</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-4 text-slate-400 text-lg">location_on</span>
+                            <textarea name="address" rows="2" placeholder="Office address…"
+                                      class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-slate-100 resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Info badge -->
+                    <div class="flex items-start gap-2 bg-primary/5 border border-primary/20 rounded-lg p-3">
+                        <span class="material-symbols-outlined text-primary text-lg mt-0.5">info</span>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Employer accounts get <strong class="text-primary">admin dashboard access</strong> to post jobs and manage applicants. Your account will be marked as staff automatically.
+                        </p>
+                    </div>
+
+                    <!-- Terms -->
+                    <div class="flex items-start gap-3 py-1">
+                        <input type="checkbox" name="terms" id="employer-terms" required
+                               class="mt-1 size-4 rounded border-slate-300 text-accent focus:ring-accent"/>
+                        <label for="employer-terms" class="text-sm text-slate-600 dark:text-slate-400 leading-snug">
+                            I agree to the <a href="#" class="text-primary font-semibold hover:underline">Terms of Service</a> and <a href="#" class="text-primary font-semibold hover:underline">Privacy Policy</a>.
+                        </label>
+                    </div>
+
+                    <button type="submit"
+                            class="submit-btn w-full py-4 bg-primary hover:bg-teal-700 text-white font-bold rounded-lg shadow-lg shadow-primary/20 transition-all active:scale-[0.98]">
+                        <span class="submit-text">Create Employer Account</span>
+                        <span class="loading-text hidden">Creating Account…</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Divider + Social -->
+            <div class="relative flex items-center justify-center py-5 mt-2">
+                <div class="border-t border-slate-200 dark:border-slate-700 w-full absolute"></div>
+                <span class="bg-white dark:bg-slate-900 px-4 text-xs font-bold text-slate-400 uppercase relative z-10">or sign up with</span>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <button class="flex items-center justify-center gap-2 py-2.5 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" type="button" disabled>
+                    <img class="size-5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6-TNVW-518aZknfPPbS3tQ4Wz4lQT2Kxp5X4MOMKtmHCqANTnrupkNUZEORl4lPh8-LYSZCIQp9KryqCJjhClcwUyLas0krT5OJXOL-Vv3bzlq_E-uN7sNfVyve0czn0xcOd6UCUrKkxusHFPWQME0IJhQpZIXeKr5QLGE66H8d7V07rz7eF-nez4wXwk7cr3hknFJdZYCewupzud4SwbKkBIsR_FPwd5XDDIh8T4wAKmaKgPZcoUxQ28CxClxsWlU3PfZcsGe-Y" alt="Google"/>
+                    <span class="text-sm font-medium text-slate-700 dark:text-slate-300">Google</span>
+                </button>
+                <button class="flex items-center justify-center gap-2 py-2.5 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" type="button" disabled>
+                    <img class="size-5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFJzwAKTbNfL9_P9pBxMk3Qs_UsNEeDtmEp4O5y7A5pE2yYV5C8LMbuRGYL_oYTE3S1GjAsMp0IWyJWApZHf9fzEjyxbodaJKOe4coXxXUzan644e54hry1_d4J6zQVOD5ayLtcIrA3pVOV6AD1FFlcUs8uH8-xPJpqk1mrcWW7rqOgW4DqeZKsC4j23Upc4DOeBsrA4iRQGcUW_hKbtcULvWqBZexr6o7Uw-MW3unAq_8bhRohVK4SO6MqQuMZ_DPyJua2s6hKuw" alt="Facebook"/>
+                    <span class="text-sm font-medium text-slate-700 dark:text-slate-300">Facebook</span>
+                </button>
+            </div>
+
+            <p class="text-center text-sm text-slate-600 dark:text-slate-400 mt-6">
+                Already have an account?
+                <a class="text-primary font-bold hover:underline" href="{% url 'signin_page' %}">Sign In</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ── Tab switching ─────────────────────────────────────────────────
+        const heroContent = {
+            worker: {
+                title: 'Empowering Global Talent.',
+                subtitle: 'Connect with leading employers and start your professional journey across borders with ease and security.',
+                quote: '"The best platform for finding skilled international labor."',
+                formTitle: 'Join as a Worker',
+                formSubtitle: 'Create your free worker account today',
+            },
+            employer: {
+                title: 'Hire the Best Talent.',
+                subtitle: 'Post jobs, manage applications, and connect with skilled migrant workers from around the world.',
+                quote: '"We found the perfect team within a week. Incredible platform."',
+                formTitle: 'Create Employer Account',
+                formSubtitle: 'Get admin access to post jobs & manage applications',
+            }
+        };
+
+        let currentTab = 'worker';
+
+        function switchTab(type) {
+            if (type === currentTab) return;
+            currentTab = type;
+
+            const indicator = document.getElementById('tab-indicator');
+            const workerSection = document.getElementById('worker-form-section');
+            const employerSection = document.getElementById('employer-form-section');
+            const tabWorker = document.getElementById('tab-worker');
+            const tabEmployer = document.getElementById('tab-employer');
+            const errorDiv = document.getElementById('error-message');
+
+            // Clear errors
+            errorDiv.classList.add('hidden');
+
+            if (type === 'worker') {
+                indicator.style.transform = 'translateX(0)';
+                tabWorker.classList.replace('text-slate-500', 'text-primary');
+                tabWorker.classList.remove('dark:text-slate-400');
+                tabEmployer.classList.replace('text-primary', 'text-slate-500');
+                tabEmployer.classList.add('dark:text-slate-400');
+                workerSection.classList.replace('hidden-form', 'visible-form');
+                employerSection.classList.replace('visible-form', 'hidden-form');
+            } else {
+                indicator.style.transform = 'translateX(calc(100% + 4px))'; // shift right (accounting for gap)
+                // Recompute: pill width = 50%-4px, left offset=4px → shift = pill_width + gap = 50%-4px + ... simpler:
+                indicator.style.transform = 'translateX(100%)';
+                tabEmployer.classList.replace('text-slate-500', 'text-primary');
+                tabEmployer.classList.remove('dark:text-slate-400');
+                tabWorker.classList.replace('text-primary', 'text-slate-500');
+                tabWorker.classList.add('dark:text-slate-400');
+                employerSection.classList.replace('hidden-form', 'visible-form');
+                workerSection.classList.replace('visible-form', 'hidden-form');
+            }
+
+            // Update hero & heading text
+            const c = heroContent[type];
+            document.getElementById('hero-title').textContent = c.title;
+            document.getElementById('hero-subtitle').textContent = c.subtitle;
+            document.getElementById('hero-quote').textContent = c.quote;
+            document.getElementById('form-title').textContent = c.formTitle;
+            document.getElementById('form-subtitle').textContent = c.formSubtitle;
+        }
+
+        // ── Password visibility toggle ────────────────────────────────────
+        function togglePwd(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.querySelector('span').textContent = isHidden ? 'visibility_off' : 'visibility';
+        }
+
+        // ── Generic AJAX form submission ──────────────────────────────────
+        function attachFormHandler(formId) {
+            document.getElementById(formId).addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const form = e.target;
+                const submitBtn = form.querySelector('.submit-btn');
+                const submitText = submitBtn.querySelector('.submit-text');
+                const loadingText = submitBtn.querySelector('.loading-text');
+                const errorDiv = document.getElementById('error-message');
+
+                // Loading state
+                submitBtn.disabled = true;
+                submitText.classList.add('hidden');
+                loadingText.classList.remove('hidden');
+                errorDiv.classList.add('hidden');
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: {
+                            'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value
+                        }
+                    });
+                    const result = await response.json();
+
+                    if (result.success) {
+                        window.location.href = result.redirect_url;
+                    } else {
+                        errorDiv.textContent = result.error || 'Something went wrong!';
+                        errorDiv.classList.remove('hidden');
+                        errorDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                } catch (err) {
+                    errorDiv.textContent = 'Network error. Please try again.';
+                    errorDiv.classList.remove('hidden');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitText.classList.remove('hidden');
+                    loadingText.classList.add('hidden');
+                }
+            });
+        }
+
+        attachFormHandler('worker-form');
+        attachFormHandler('employer-form');
+    </script>
+</body>
+</html>
